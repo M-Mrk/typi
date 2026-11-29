@@ -1,12 +1,14 @@
-use gpui::Hsla;
+use gpui::{Font, Hsla};
 
 pub struct Theme {
     pub background: Hsla,
     pub menu_bgr: Hsla,
+    pub font: Font,
     pub text: Hsla,
     pub text_muted: Hsla,
     pub text_error: Hsla,
     pub text_highlight: Hsla,
+    pub text_font: Font,
 }
 
 pub struct AppState {
