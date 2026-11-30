@@ -9,10 +9,10 @@ pub struct RowData {
 
 #[derive(PartialEq)]
 enum RowType {
-    PAST,
-    CURRENT(usize),
-    FUTURE,
-    EMPTY,
+    Past,
+    Current(usize),
+    Future,
+    Empty,
 }
 
 #[derive(Clone)]
@@ -51,6 +51,9 @@ impl TextState {
     }
 
     pub fn add_keypress(&mut self, event: &KeyDownEvent) {
+        if self.finished {
+            return;
+        }
         let typed_row = &mut self.typed_text[self.row_pos];
 
         if event.keystroke.key.as_str() == "backspace" {
@@ -71,14 +74,14 @@ impl TextState {
         self.cursor_pos = typed_row.len();
         if typed_row.len() == self.rows[self.row_pos].len() {
             // Reached the end of a row
-            self.cursor_pos = 0;
             self.row_pos += 1;
 
             if self.row_pos == self.rows.len() {
                 // Reached the end of the last row and finished the text
                 self.finished = true;
-                todo!("Finished text!")
             }
+
+            self.cursor_pos = 0;
         }
     }
 
@@ -105,7 +108,7 @@ impl TextState {
     }
 
     fn get_row_data(&self, pos: usize, row_type: RowType) -> RowData {
-        let mut chars: Vec<char> = if row_type != RowType::EMPTY {
+        let mut chars: Vec<char> = if row_type != RowType::Empty {
             self.rows[pos].chars().collect()
         } else {
             Vec::new()
@@ -120,13 +123,13 @@ impl TextState {
         // }
 
         let cursor_pos = match row_type {
-            RowType::PAST => Some(chars.len()),
-            RowType::CURRENT(p) => Some(p),
+            RowType::Past => Some(chars.len()),
+            RowType::Current(p) => Some(p),
             _ => None,
         };
         let error_positions = match row_type {
-            RowType::PAST => self.get_error_pos(pos),
-            RowType::CURRENT(_) => self.get_error_pos(pos),
+            RowType::Past => self.get_error_pos(pos),
+            RowType::Current(_) => self.get_error_pos(pos),
             _ => None,
         };
 
@@ -150,23 +153,31 @@ impl TextState {
         if self.row_pos == 0 {
             // Put focused row at top when starting
             [
-                self.get_row_data(self.row_pos, RowType::CURRENT(self.cursor_pos)),
-                self.get_row_data(self.row_pos + 1, RowType::FUTURE),
-                self.get_row_data(self.row_pos + 2, RowType::FUTURE),
+                self.get_row_data(self.row_pos, RowType::Current(self.cursor_pos)),
+                self.get_row_data(self.row_pos + 1, RowType::Future),
+                self.get_row_data(self.row_pos + 2, RowType::Future),
             ]
         } else if self.row_pos == self.rows.len() - 1 {
             // Keep bottom row empty if typing the last row
             [
-                self.get_row_data(self.row_pos - 1, RowType::PAST),
-                self.get_row_data(self.row_pos, RowType::CURRENT(self.cursor_pos)),
-                self.get_row_data(self.row_pos, RowType::EMPTY),
+                self.get_row_data(self.row_pos - 1, RowType::Past),
+                self.get_row_data(self.row_pos, RowType::Current(self.cursor_pos)),
+                self.get_row_data(0, RowType::Empty),
+            ]
+        } else if self.row_pos > self.rows.len() - 1 {
+            // Finished and at end
+            let last_pos = self.rows.len() - 1;
+            [
+                self.get_row_data(last_pos - 1, RowType::Past),
+                self.get_row_data(last_pos, RowType::Past),
+                self.get_row_data(0, RowType::Empty),
             ]
         } else {
             // Otherwise focus the middle row
             [
-                self.get_row_data(self.row_pos - 1, RowType::PAST),
-                self.get_row_data(self.row_pos, RowType::CURRENT(self.cursor_pos)),
-                self.get_row_data(self.row_pos + 1, RowType::FUTURE),
+                self.get_row_data(self.row_pos - 1, RowType::Past),
+                self.get_row_data(self.row_pos, RowType::Current(self.cursor_pos)),
+                self.get_row_data(self.row_pos + 1, RowType::Future),
             ]
         }
     }
