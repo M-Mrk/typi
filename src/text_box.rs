@@ -38,7 +38,7 @@ impl Render for Row {
             };
 
             // highlight if error at this position
-            if let Some(error_poss) = &self.data.error_positons {
+            if let Some(error_poss) = &self.data.error_positions {
                 for pos in error_poss {
                     if *pos == idx {
                         background_color = Some(state.theme.text_error);

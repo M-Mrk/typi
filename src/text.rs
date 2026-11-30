@@ -4,7 +4,15 @@ use gpui::KeyDownEvent;
 pub struct RowData {
     pub chars: Vec<char>,
     pub cursor_pos: Option<usize>,
-    pub error_positons: Option<Vec<usize>>,
+    pub error_positions: Option<Vec<usize>>,
+}
+
+#[derive(PartialEq)]
+enum RowType {
+    PAST,
+    CURRENT(usize),
+    FUTURE,
+    EMPTY,
 }
 
 #[derive(Clone)]
@@ -96,65 +104,69 @@ impl TextState {
         }
     }
 
+    fn get_row_data(&self, pos: usize, row_type: RowType) -> RowData {
+        let mut chars: Vec<char> = if row_type != RowType::EMPTY {
+            self.rows[pos].chars().collect()
+        } else {
+            Vec::new()
+        };
+
+        // if replace_spaces {
+        //     // Replace spaces with an interpunct / middle dot
+        //     chars = chars
+        //         .iter()
+        //         .map(|ch| if *ch == ' ' { '·' } else { *ch })
+        //         .collect();
+        // }
+
+        let cursor_pos = match row_type {
+            RowType::PAST => Some(chars.len()),
+            RowType::CURRENT(p) => Some(p),
+            _ => None,
+        };
+        let error_positions = match row_type {
+            RowType::PAST => self.get_error_pos(pos),
+            RowType::CURRENT(_) => self.get_error_pos(pos),
+            _ => None,
+        };
+
+        if let Some(errors) = &error_positions {
+            let typed: Vec<char> = self.typed_text[pos].chars().collect();
+            for error in errors {
+                chars[*error] = typed[*error];
+            }
+        }
+
+        RowData {
+            chars,
+            cursor_pos,
+            error_positions,
+        }
+    }
+
     pub fn get_rows(&self) -> [RowData; 3] {
         // TODO: add checks for short text, which are shorter than 3 rows
 
         if self.row_pos == 0 {
             // Put focused row at top when starting
             [
-                RowData {
-                    chars: self.rows[self.row_pos].chars().collect(),
-                    cursor_pos: Some(self.cursor_pos),
-                    error_positons: self.get_error_pos(self.row_pos),
-                },
-                RowData {
-                    chars: self.rows[self.row_pos + 1].chars().collect(),
-                    cursor_pos: None,
-                    error_positons: None,
-                },
-                RowData {
-                    chars: self.rows[self.row_pos + 2].chars().collect(),
-                    cursor_pos: None,
-                    error_positons: None,
-                },
+                self.get_row_data(self.row_pos, RowType::CURRENT(self.cursor_pos)),
+                self.get_row_data(self.row_pos + 1, RowType::FUTURE),
+                self.get_row_data(self.row_pos + 2, RowType::FUTURE),
             ]
         } else if self.row_pos == self.rows.len() - 1 {
             // Keep bottom row empty if typing the last row
             [
-                RowData {
-                    chars: self.rows[self.row_pos - 1].chars().collect(),
-                    cursor_pos: Some(self.rows[self.row_pos - 1].len()),
-                    error_positons: self.get_error_pos(self.row_pos - 1),
-                },
-                RowData {
-                    chars: self.rows[self.row_pos].chars().collect(),
-                    cursor_pos: Some(self.cursor_pos),
-                    error_positons: self.get_error_pos(self.row_pos),
-                },
-                RowData {
-                    chars: vec![],
-                    cursor_pos: None,
-                    error_positons: None,
-                },
+                self.get_row_data(self.row_pos - 1, RowType::PAST),
+                self.get_row_data(self.row_pos, RowType::CURRENT(self.cursor_pos)),
+                self.get_row_data(self.row_pos, RowType::EMPTY),
             ]
         } else {
             // Otherwise focus the middle row
             [
-                RowData {
-                    chars: self.rows[self.row_pos - 1].chars().collect(),
-                    cursor_pos: Some(self.rows[self.row_pos - 1].len()),
-                    error_positons: self.get_error_pos(self.row_pos - 1),
-                },
-                RowData {
-                    chars: self.rows[self.row_pos].chars().collect(),
-                    cursor_pos: Some(self.cursor_pos),
-                    error_positons: self.get_error_pos(self.row_pos),
-                },
-                RowData {
-                    chars: self.rows[self.row_pos + 1].chars().collect(),
-                    cursor_pos: None,
-                    error_positons: None,
-                },
+                self.get_row_data(self.row_pos - 1, RowType::PAST),
+                self.get_row_data(self.row_pos, RowType::CURRENT(self.cursor_pos)),
+                self.get_row_data(self.row_pos + 1, RowType::FUTURE),
             ]
         }
     }
