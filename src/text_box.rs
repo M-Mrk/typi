@@ -1,14 +1,12 @@
 use gpui::{Context, Entity, Render, StyledText, TextRun, Window, div, prelude::*, px};
 use std::{collections::VecDeque, vec};
 
-use crate::state::AppState;
+use crate::{state::AppState, text::RowData};
 
 #[derive(Clone)]
 pub struct Row {
     pub app_state: Entity<AppState>,
-    pub chars: Vec<char>,
-    pub cursor_pos: Option<usize>,
-    pub error_positons: Option<Vec<usize>>,
+    pub data: RowData,
 }
 
 impl Render for Row {
@@ -16,8 +14,8 @@ impl Render for Row {
         let state = self.app_state.read(cx);
 
         let mut runs: Vec<TextRun> = vec![];
-        for (idx, char) in self.chars.iter().enumerate() {
-            let color = match self.cursor_pos {
+        for (idx, char) in self.data.chars.iter().enumerate() {
+            let color = match self.data.cursor_pos {
                 None => state.theme.text_muted,
                 Some(pos) => {
                     if idx < pos {
@@ -29,7 +27,7 @@ impl Render for Row {
             };
 
             // highlight if cursor at this position
-            let mut background_color = if let Some(pos) = self.cursor_pos {
+            let mut background_color = if let Some(pos) = self.data.cursor_pos {
                 if pos == idx {
                     Some(state.theme.text_highlight)
                 } else {
@@ -40,7 +38,7 @@ impl Render for Row {
             };
 
             // highlight if error at this position
-            if let Some(error_poss) = &self.error_positons {
+            if let Some(error_poss) = &self.data.error_positons {
                 for pos in error_poss {
                     if *pos == idx {
                         background_color = Some(state.theme.text_error);
@@ -58,7 +56,7 @@ impl Render for Row {
             });
         }
 
-        let text: String = self.chars.iter().collect();
+        let text: String = self.data.chars.iter().collect();
 
         StyledText::new(text).with_runs(runs)
     }

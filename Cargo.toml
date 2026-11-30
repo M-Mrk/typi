@@ -6,3 +6,4 @@ edition = "2024"
 [dependencies]
 gpui = { package = "gpui-pre", version = "=0.3.14", default-features = false }
 gpui_platform = { package = "gpui-pre-platform", version = "=0.3.14", features = ["font-kit", "wayland", "x11"] }
+rand = "0.10.4"
