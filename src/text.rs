@@ -1,4 +1,5 @@
 use gpui::KeyDownEvent;
+use std::time::Instant;
 
 #[derive(Clone)]
 pub struct RowData {
@@ -15,13 +16,76 @@ enum RowType {
     Empty,
 }
 
+#[derive(Clone, PartialEq)]
+pub struct TextStats {
+    pub time_duration: std::time::Duration,
+    pub num_chars: u32,
+    pub num_words: u32,
+    pub total_errors: u32,
+}
+
+impl TextStats {
+    fn new(stats_tracker: TextStatsTracker, num_chars: u32, num_words: u32) -> Self {
+        if stats_tracker.time_started.is_none() {
+            panic!("Time was never started on stats tracker")
+        }
+
+        Self {
+            time_duration: Instant::now() - stats_tracker.time_started.unwrap(),
+            num_chars,
+            num_words,
+            total_errors: stats_tracker.total_errors,
+        }
+    }
+
+    /// Calculate the words per minute based on the actual number of words typed
+    pub fn get_real_words_per_minute(&self) -> f32 {
+        self.num_words as f32 / ((self.time_duration.as_secs_f32()) / 60.0)
+    }
+
+    /// Calculate the words per minute based on the ammount of characters typed divided by 5
+    pub fn get_words_per_minute(&self) -> f32 {
+        let num_words = self.num_chars / 5;
+        num_words as f32 / ((self.time_duration.as_secs_f32()) / 60.0)
+    }
+}
+
+#[derive(Clone)]
+struct TextStatsTracker {
+    time_started: Option<Instant>,
+    total_errors: u32,
+}
+
+impl TextStatsTracker {
+    fn new() -> Self {
+        Self {
+            time_started: None,
+            total_errors: 0,
+        }
+    }
+
+    fn set_started(&mut self) {
+        if self.time_started.is_none() {
+            self.time_started = Some(Instant::now());
+        }
+    }
+}
+
+#[derive(Clone, PartialEq)]
+pub enum TextStateState {
+    Running,
+    Completed(TextStats),
+}
+
 #[derive(Clone)]
 pub struct TextState {
     rows: Vec<String>,
     row_pos: usize,
     cursor_pos: usize,
     typed_text: Vec<String>,
-    finished: bool,
+    finished: TextStateState,
+
+    stats_tracker: TextStatsTracker,
 }
 
 impl TextState {
@@ -46,17 +110,45 @@ impl TextState {
             row_pos: 0,
             cursor_pos: 0,
             typed_text: vec![String::new(); num_rows],
-            finished: false,
+            finished: TextStateState::Running,
+
+            stats_tracker: TextStatsTracker::new(),
         }
     }
 
+    pub fn finish(&mut self) {
+        let typed_text = self.typed_text.concat();
+        let num_chars = typed_text.len();
+        let num_words = typed_text.split(" ").count();
+
+        self.finished = TextStateState::Completed(TextStats::new(
+            self.stats_tracker.clone(),
+            num_chars as u32,
+            num_words as u32,
+        ));
+    }
+
+    pub fn get_finished_stats(&self) -> Option<TextStats> {
+        match &self.finished {
+            TextStateState::Running => None,
+            TextStateState::Completed(stats) => Some(stats.clone()),
+        }
+    }
+
+    fn check_if_error(&self, next: char) -> bool {
+        let row: Vec<char> = self.rows[self.row_pos].chars().collect();
+        let correct_ch: char = row[self.cursor_pos];
+        next != correct_ch
+    }
+
     pub fn add_keypress(&mut self, event: &KeyDownEvent) {
-        if self.finished {
+        if self.finished != TextStateState::Running {
             return;
         }
-        let typed_row = &mut self.typed_text[self.row_pos];
+        self.stats_tracker.set_started();
 
         if event.keystroke.key.as_str() == "backspace" {
+            let typed_row = &mut self.typed_text[self.row_pos];
             if !typed_row.is_empty() {
                 typed_row.pop();
             } else if self.row_pos != 0 {
@@ -68,9 +160,14 @@ impl TextState {
             }
         } else if let Some(ch) = &event.keystroke.key_char {
             // Add typed if it was a simple character
-            typed_row.push_str(ch);
+            if self.check_if_error(ch.chars().next().unwrap_or(' ')) {
+                self.stats_tracker.total_errors += 1;
+                println!("errors: {}", self.stats_tracker.total_errors);
+            }
+            self.typed_text[self.row_pos].push_str(ch);
         }
 
+        let typed_row = &mut self.typed_text[self.row_pos];
         self.cursor_pos = typed_row.len();
         if typed_row.len() == self.rows[self.row_pos].len() {
             // Reached the end of a row
@@ -78,7 +175,7 @@ impl TextState {
 
             if self.row_pos == self.rows.len() {
                 // Reached the end of the last row and finished the text
-                self.finished = true;
+                self.finish();
             }
 
             self.cursor_pos = 0;
