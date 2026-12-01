@@ -72,23 +72,23 @@ impl TextStatsTracker {
 }
 
 #[derive(Clone, PartialEq)]
-pub enum TextStateState {
+pub enum TextState {
     Running,
     Completed(TextStats),
 }
 
 #[derive(Clone)]
-pub struct TextState {
+pub struct Text {
     rows: Vec<String>,
     row_pos: usize,
     cursor_pos: usize,
     typed_text: Vec<String>,
-    finished: TextStateState,
+    finished: TextState,
 
     stats_tracker: TextStatsTracker,
 }
 
-impl TextState {
+impl Text {
     pub fn new(text_window: String, wanted_chars_per_row: usize) -> Self {
         let mut rows = Vec::new();
 
@@ -110,7 +110,7 @@ impl TextState {
             row_pos: 0,
             cursor_pos: 0,
             typed_text: vec![String::new(); num_rows],
-            finished: TextStateState::Running,
+            finished: TextState::Running,
 
             stats_tracker: TextStatsTracker::new(),
         }
@@ -121,7 +121,7 @@ impl TextState {
         let num_chars = typed_text.len();
         let num_words = typed_text.split(" ").count();
 
-        self.finished = TextStateState::Completed(TextStats::new(
+        self.finished = TextState::Completed(TextStats::new(
             self.stats_tracker.clone(),
             num_chars as u32,
             num_words as u32,
@@ -130,8 +130,8 @@ impl TextState {
 
     pub fn get_finished_stats(&self) -> Option<TextStats> {
         match &self.finished {
-            TextStateState::Running => None,
-            TextStateState::Completed(stats) => Some(stats.clone()),
+            TextState::Running => None,
+            TextState::Completed(stats) => Some(stats.clone()),
         }
     }
 
@@ -142,7 +142,7 @@ impl TextState {
     }
 
     pub fn add_keypress(&mut self, event: &KeyDownEvent) {
-        if self.finished != TextStateState::Running {
+        if self.finished != TextState::Running {
             return;
         }
         self.stats_tracker.set_started();

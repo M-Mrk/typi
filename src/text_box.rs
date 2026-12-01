@@ -1,5 +1,4 @@
 use gpui::{Context, Entity, Render, StyledText, TextRun, Window, div, prelude::*, px};
-use std::{collections::VecDeque, vec};
 
 use crate::{state::AppState, text::RowData};
 
@@ -64,7 +63,7 @@ impl Render for Row {
 
 pub struct TextBox {
     pub app_state: Entity<AppState>,
-    pub rows: VecDeque<Entity<Row>>,
+    pub rows: Vec<Entity<Row>>,
 }
 
 impl Render for TextBox {

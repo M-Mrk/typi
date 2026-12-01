@@ -3,7 +3,6 @@ use gpui::{
     TitlebarOptions, Window, WindowOptions, div, hsla, prelude::*, px,
 };
 use std::borrow::Cow;
-use std::collections::VecDeque;
 
 mod state;
 use state::{AppState, Theme};
@@ -15,7 +14,7 @@ mod text_box;
 use text_box::{Row, TextBox};
 
 mod text;
-use text::TextState;
+use text::Text;
 
 struct Main {
     app_state: Entity<AppState>,
@@ -39,9 +38,10 @@ impl Render for Main {
             })
             .collect();
 
+        println!("Creating new container");
         let container = TextBox {
             app_state: self.app_state.clone(),
-            rows: VecDeque::from(rows),
+            rows,
         };
 
         div()
@@ -134,7 +134,7 @@ fn main() {
     let text = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est.".to_string();
 
     gpui_platform::application().run(|cx: &mut App| {
-        let text_state = TextState::new(text, 30);
+        let text_state = Text::new(text, 30);
         let app_state = cx.new(|_cx| AppState::new(theme, text_state));
 
         cx.text_system()
