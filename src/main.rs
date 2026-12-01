@@ -25,20 +25,19 @@ impl Render for Main {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.app_state.read(cx);
         let bg = state.theme.background;
-        let text_state = state.text_state.clone();
+        let text_finished = state.text_state.is_finished();
 
-        let row_datas = text_state.get_rows();
+        let row_datas = state.text_state.get_rows();
         let rows: Vec<Entity<Row>> = row_datas
-            .iter()
+            .into_iter()
             .map(|data| {
                 cx.new(|_cx| Row {
                     app_state: self.app_state.clone(),
-                    data: data.clone(),
+                    data,
                 })
             })
             .collect();
 
-        println!("Creating new container");
         let container = TextBox {
             app_state: self.app_state.clone(),
             rows,

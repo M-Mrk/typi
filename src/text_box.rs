@@ -2,7 +2,6 @@ use gpui::{Context, Entity, Render, StyledText, TextRun, Window, div, prelude::*
 
 use crate::{state::AppState, text::RowData};
 
-#[derive(Clone)]
 pub struct Row {
     pub app_state: Entity<AppState>,
     pub data: RowData,

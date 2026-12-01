@@ -1,7 +1,6 @@
 use gpui::KeyDownEvent;
 use std::time::Instant;
 
-#[derive(Clone)]
 pub struct RowData {
     pub chars: Vec<char>,
     pub cursor_pos: Option<usize>,
@@ -16,7 +15,7 @@ enum RowType {
     Empty,
 }
 
-#[derive(Clone, PartialEq)]
+#[derive(PartialEq, Clone)]
 pub struct TextStats {
     pub time_duration: std::time::Duration,
     pub num_chars: u32,
@@ -71,19 +70,18 @@ impl TextStatsTracker {
     }
 }
 
-#[derive(Clone, PartialEq)]
+#[derive(PartialEq)]
 pub enum TextState {
     Running,
     Completed(TextStats),
 }
 
-#[derive(Clone)]
 pub struct Text {
     rows: Vec<String>,
     row_pos: usize,
     cursor_pos: usize,
     typed_text: Vec<String>,
-    finished: TextState,
+    state: TextState,
 
     stats_tracker: TextStatsTracker,
 }
@@ -110,26 +108,33 @@ impl Text {
             row_pos: 0,
             cursor_pos: 0,
             typed_text: vec![String::new(); num_rows],
-            finished: TextState::Running,
+            state: TextState::Running,
 
             stats_tracker: TextStatsTracker::new(),
         }
     }
 
     pub fn finish(&mut self) {
+        if self.is_finished() {
+            return;
+        }
         let typed_text = self.typed_text.concat();
         let num_chars = typed_text.len();
         let num_words = typed_text.split(" ").count();
 
-        self.finished = TextState::Completed(TextStats::new(
+        self.state = TextState::Completed(TextStats::new(
             self.stats_tracker.clone(),
             num_chars as u32,
             num_words as u32,
         ));
     }
 
+    pub fn is_finished(&self) -> bool {
+        matches!(self.state, TextState::Completed(_))
+    }
+
     pub fn get_finished_stats(&self) -> Option<TextStats> {
-        match &self.finished {
+        match &self.state {
             TextState::Running => None,
             TextState::Completed(stats) => Some(stats.clone()),
         }
@@ -142,7 +147,7 @@ impl Text {
     }
 
     pub fn add_keypress(&mut self, event: &KeyDownEvent) {
-        if self.finished != TextState::Running {
+        if self.state != TextState::Running {
             return;
         }
         self.stats_tracker.set_started();
