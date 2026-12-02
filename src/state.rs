@@ -2,6 +2,7 @@ use gpui::{Font, Hsla};
 
 use crate::Text;
 
+#[derive(Clone)]
 pub struct Theme {
     pub background: Hsla,
     pub menu_bgr: Hsla,
@@ -18,6 +19,7 @@ pub struct AppState {
     pub theme: Theme,
     pub text_state: Text,
     pub settings_open: bool,
+    pub restarting: bool,
 }
 
 impl AppState {
@@ -26,6 +28,7 @@ impl AppState {
             theme,
             settings_open: false,
             text_state,
+            restarting: false,
         }
     }
 }

@@ -22,6 +22,18 @@ use end_screen::EndScreen;
 struct Main {
     app_state: Entity<AppState>,
     focus_handle: FocusHandle,
+
+    end_screen: Option<Entity<EndScreen>>,
+}
+
+impl Main {
+    pub fn new(app_state: Entity<AppState>, focus_handle: FocusHandle) -> Self {
+        Self {
+            app_state,
+            focus_handle,
+            end_screen: None,
+        }
+    }
 }
 
 impl Render for Main {
@@ -47,11 +59,16 @@ impl Render for Main {
             rows,
         };
 
-        let end_screen: Option<Entity<EndScreen>> = if text_finished {
-            Some(cx.new(|_cx| EndScreen::new(self.app_state.clone(), finished_stats.unwrap())))
+        if text_finished {
+            if self.end_screen.is_none() {
+                self.end_screen =
+                    Some(cx.new(|_cx| {
+                        EndScreen::new(self.app_state.clone(), finished_stats.unwrap())
+                    }));
+            }
         } else {
-            None
-        };
+            self.end_screen = None
+        }
 
         div()
             .id("main")
@@ -69,7 +86,7 @@ impl Render for Main {
             .items_center()
             .bg(bg)
             .child(cx.new(|_cx| container))
-            .children(end_screen)
+            .children(self.end_screen.clone())
     }
 }
 
@@ -87,10 +104,7 @@ impl Root {
         .detach();
 
         let focus_handle = cx.focus_handle();
-        let main = cx.new(|_cx| Main {
-            focus_handle: focus_handle.clone(),
-            app_state: app_state.clone(),
-        });
+        let main = cx.new(|_cx| Main::new(app_state.clone(), focus_handle.clone()));
         let settings = cx.new(|_cx| Settings {
             app_state: app_state.clone(),
         });
