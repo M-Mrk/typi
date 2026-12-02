@@ -1,4 +1,4 @@
-use gpui::{Entity, FontWeight, Render, div, prelude::*, relative};
+use gpui::{Entity, FocusHandle, FontWeight, KeyDownEvent, Render, div, prelude::*, relative};
 
 use crate::state::AppState;
 use crate::text::TextStats;
@@ -6,16 +6,15 @@ use crate::text::TextStats;
 pub struct EndScreen {
     app_state: Entity<AppState>,
     stats: TextStats,
-
-    restart_hovered: bool,
+    focus_handle: FocusHandle,
 }
 
 impl EndScreen {
-    pub fn new(app_state: Entity<AppState>, stats: TextStats) -> Self {
+    pub fn new(app_state: Entity<AppState>, stats: TextStats, focus_handle: FocusHandle) -> Self {
         Self {
             app_state,
             stats,
-            restart_hovered: false,
+            focus_handle,
         }
     }
 }
@@ -35,6 +34,8 @@ impl Render for EndScreen {
 
         div()
             .id("end-screen")
+            .focusable()
+            .track_focus(&self.focus_handle)
             .occlude()
             .cursor_default()
             .absolute()
@@ -42,6 +43,15 @@ impl Render for EndScreen {
             .w(relative(RELATIVE_SIZE))
             .h(relative(RELATIVE_SIZE))
             .text_color(theme.text)
+            .on_key_down(cx.listener(|this, event: &KeyDownEvent, _window, cx| {
+                if event.keystroke.key.as_str() == "enter" {
+                    this.app_state.update(cx, |state, cx| {
+                        println!("Restarting text");
+                        state.restarting = true;
+                        cx.notify();
+                    });
+                }
+            }))
             .child(
                 div()
                     .absolute()
@@ -92,11 +102,8 @@ impl Render for EndScreen {
                     .child(
                         div()
                             .id("reset-btn")
+                            .cursor_pointer()
                             .text_size(normal_text_size)
-                            .on_hover(cx.listener(|this, hovered, _window, cx| {
-                                this.restart_hovered = *hovered;
-                                cx.notify();
-                            }))
                             .hover(|style| style.bg(theme.primary))
                             .on_click(cx.listener(|this, _event, _window, cx| {
                                 this.app_state.update(cx, |state, cx| {

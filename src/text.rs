@@ -174,7 +174,6 @@ impl Text {
 
         let typed_row = &mut self.typed_text[self.row_pos];
         self.cursor_pos = typed_row.len();
-        dbg!(self.cursor_pos);
         if typed_row.len() == self.rows[self.row_pos].len() {
             // Reached the end of a row
             self.row_pos += 1;

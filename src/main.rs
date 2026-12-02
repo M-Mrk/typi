@@ -64,10 +64,13 @@ impl Render for Main {
 
         if text_finished {
             if self.end_screen.is_none() {
-                self.end_screen =
-                    Some(cx.new(|_cx| {
-                        EndScreen::new(self.app_state.clone(), finished_stats.unwrap())
-                    }));
+                self.end_screen = Some(cx.new(|_cx| {
+                    EndScreen::new(
+                        self.app_state.clone(),
+                        finished_stats.unwrap(),
+                        self.focus_handle.clone(),
+                    )
+                }));
             }
         } else {
             self.end_screen = None
