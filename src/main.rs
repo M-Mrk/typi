@@ -16,6 +16,9 @@ use text_box::{Row, TextBox};
 mod text;
 use text::Text;
 
+mod end_screen;
+use end_screen::EndScreen;
+
 struct Main {
     app_state: Entity<AppState>,
     focus_handle: FocusHandle,
@@ -26,6 +29,7 @@ impl Render for Main {
         let state = self.app_state.read(cx);
         let bg = state.theme.background;
         let text_finished = state.text_state.is_finished();
+        let finished_stats = state.text_state.get_finished_stats();
 
         let row_datas = state.text_state.get_rows();
         let rows: Vec<Entity<Row>> = row_datas
@@ -41,6 +45,12 @@ impl Render for Main {
         let container = TextBox {
             app_state: self.app_state.clone(),
             rows,
+        };
+
+        let end_screen: Option<Entity<EndScreen>> = if text_finished {
+            Some(cx.new(|_cx| EndScreen::new(self.app_state.clone(), finished_stats.unwrap())))
+        } else {
+            None
         };
 
         div()
@@ -59,6 +69,7 @@ impl Render for Main {
             .items_center()
             .bg(bg)
             .child(cx.new(|_cx| container))
+            .children(end_screen)
     }
 }
 
@@ -117,20 +128,23 @@ fn main() {
         background: hsla(0.6111, 0.20, 0.10, 1.0),
         menu_bgr: hsla(0.6111, 0.18, 0.15, 1.0),
         font: Font {
+            family: "Space Mono".into(),
             ..Default::default()
         },
+        primary: hsla(0.7444, 1.0, 0.45, 1.0),
 
         text: hsla(0.5833, 0.20, 0.95, 1.0),
         text_muted: hsla(0.5972, 0.12, 0.65, 1.0),
         text_error: hsla(0.0000, 0.75, 0.65, 0.5),
-        text_highlight: hsla(0.5417, 0.90, 0.60, 0.15),
+        cursor_highlight: hsla(0.5417, 0.90, 0.60, 0.15),
         text_font: Font {
             family: "JetBrains Mono".into(),
             ..Default::default()
         },
     };
 
-    let text = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est.".to_string();
+    // let text = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est.".to_string();
+    let text = "This is a short testing text. Woah this text is so short, but still 3 rows long! Or is it?".to_string();
 
     gpui_platform::application().run(|cx: &mut App| {
         let text_state = Text::new(text, 30);
@@ -140,7 +154,19 @@ fn main() {
             .add_fonts(vec![Cow::Borrowed(
                 include_bytes!("../assets/JetBrainsMono-Regular.ttf").as_slice(),
             )])
-            .expect("Failed to load embedded font!");
+            .expect("Failed to load embedded JetBrainsMono regular font!");
+
+        cx.text_system()
+            .add_fonts(vec![Cow::Borrowed(
+                include_bytes!("../assets/SpaceMono-Regular.ttf").as_slice(),
+            )])
+            .expect("Failed to load embedded SpaceMono regular font!");
+
+        cx.text_system()
+            .add_fonts(vec![Cow::Borrowed(
+                include_bytes!("../assets/SpaceMono-Bold.ttf").as_slice(),
+            )])
+            .expect("Failed to load embedded SpaceMono bold font!");
 
         let window_opt = WindowOptions {
             window_min_size: Some(Size::new(px(535.0), px(355.0))),
@@ -148,6 +174,7 @@ fn main() {
                 title: Some(SharedString::from("Typi")),
                 ..Default::default()
             }),
+            focus: true,
             ..Default::default()
         };
 

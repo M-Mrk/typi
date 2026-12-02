@@ -27,7 +27,7 @@ impl Render for Row {
             // highlight if cursor at this position
             let mut background_color = if let Some(pos) = self.data.cursor_pos {
                 if pos == idx {
-                    Some(state.theme.text_highlight)
+                    Some(state.theme.cursor_highlight)
                 } else {
                     None
                 }
