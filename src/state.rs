@@ -1,6 +1,6 @@
 use gpui::{Font, Hsla};
 
-use crate::Text;
+use crate::{Text, text_manager::TextManager};
 
 #[derive(Clone)]
 pub struct Theme {
@@ -17,15 +17,17 @@ pub struct Theme {
 
 pub struct AppState {
     pub theme: Theme,
+    pub text_manager: TextManager,
     pub text_state: Text,
     pub settings_open: bool,
     pub restarting: bool,
 }
 
 impl AppState {
-    pub fn new(theme: Theme, text_state: Text) -> Self {
+    pub fn new(theme: Theme, text_manager: TextManager, text_state: Text) -> Self {
         Self {
             theme,
+            text_manager,
             settings_open: false,
             text_state,
             restarting: false,

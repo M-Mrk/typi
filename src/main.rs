@@ -10,6 +10,9 @@ use state::{AppState, Theme};
 mod settings;
 use settings::Settings;
 
+mod text_manager;
+use text_manager::TextManager;
+
 mod text_box;
 use text_box::{Row, TextBox};
 
@@ -121,7 +124,16 @@ impl Render for Root {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.app_state.read(cx);
         let settings_open = state.settings_open;
+        let restarting = state.restarting;
+
         let font = state.theme.font.clone();
+
+        if restarting {
+            self.app_state.update(cx, |state, _cx| {
+                state.text_state = Text::new(state.text_manager.get_long_test_text(), 30);
+                state.restarting = false;
+            })
+        }
 
         let settings = if settings_open {
             Some(self.settings.clone())
@@ -157,12 +169,10 @@ fn main() {
         },
     };
 
-    // let text = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est.".to_string();
-    let text = "This is a short testing text. Woah this text is so short, but still 3 rows long! Or is it?".to_string();
-
     gpui_platform::application().run(|cx: &mut App| {
-        let text_state = Text::new(text, 30);
-        let app_state = cx.new(|_cx| AppState::new(theme, text_state));
+        let text_manager = TextManager::new();
+        let text_state = Text::new(text_manager.get_text(), 30);
+        let app_state = cx.new(|_cx| AppState::new(theme, text_manager, text_state));
 
         cx.text_system()
             .add_fonts(vec![Cow::Borrowed(
