@@ -86,6 +86,10 @@ impl Render for Main {
                     cx.notify();
                 });
             }))
+            .on_hover(cx.listener(|this, _, window, cx| {
+                // fix having to click into the window for it starting to register typing
+                window.focus(&this.focus_handle, cx);
+            }))
             .flex()
             .size_full()
             .justify_center()
@@ -145,6 +149,7 @@ impl Render for Root {
         };
 
         div()
+            .id("root")
             .font(font)
             .size_full()
             .child(self.main.clone())

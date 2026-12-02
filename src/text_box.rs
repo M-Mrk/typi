@@ -88,6 +88,7 @@ impl Render for TextBox {
             .text_size(font_size)
             .flex()
             .flex_col()
+            .cursor_text()
             .children(self.rows.clone())
     }
 }
