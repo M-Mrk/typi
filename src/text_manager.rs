@@ -7,8 +7,7 @@ pub struct TextManager {
 
 impl TextManager {
     pub fn new() -> Self {
-        // let text = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est.".to_string();
-        let text = "This is a short testing text. Woah this text is so short, but still 3 rows long! Or is it?".to_string();
+        let text = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est.".to_string();
 
         Self { text }
     }
