@@ -101,7 +101,7 @@ impl Render for EndScreen {
                     .flex_col()
                     .child(
                         div()
-                            .id("reset-btn")
+                            .id("endscreen-restart-btn")
                             .cursor_pointer()
                             .text_size(normal_text_size)
                             .hover(|style| style.bg(theme.primary))

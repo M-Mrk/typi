@@ -72,6 +72,7 @@ impl TextStatsTracker {
 
 #[derive(PartialEq)]
 pub enum TextState {
+    Idle,
     Running,
     Completed(TextStats),
 }
@@ -108,7 +109,7 @@ impl Text {
             row_pos: 0,
             cursor_pos: 0,
             typed_text: vec![String::new(); num_rows],
-            state: TextState::Running,
+            state: TextState::Idle,
 
             stats_tracker: TextStatsTracker::new(),
         }
@@ -129,14 +130,27 @@ impl Text {
         ));
     }
 
+    fn set_started(&mut self) {
+        if !matches!(self.state, TextState::Idle) {
+            return;
+        }
+
+        self.state = TextState::Running;
+        self.stats_tracker.set_started();
+    }
+
+    pub fn is_started(&self) -> bool {
+        matches!(self.state, TextState::Running)
+    }
+
     pub fn is_finished(&self) -> bool {
         matches!(self.state, TextState::Completed(_))
     }
 
     pub fn get_finished_stats(&self) -> Option<TextStats> {
         match &self.state {
-            TextState::Running => None,
             TextState::Completed(stats) => Some(stats.clone()),
+            _ => None,
         }
     }
 
@@ -147,10 +161,10 @@ impl Text {
     }
 
     pub fn add_keypress(&mut self, event: &KeyDownEvent) {
-        if self.state != TextState::Running {
+        if self.is_finished() {
             return;
         }
-        self.stats_tracker.set_started();
+        self.set_started();
 
         if event.keystroke.key.as_str() == "backspace" {
             let typed_row = &mut self.typed_text[self.row_pos];
