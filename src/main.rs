@@ -131,10 +131,10 @@ struct Main {
 }
 
 impl Main {
-    pub fn new(app_state: Entity<AppState>, focus_handle: FocusHandle) -> Self {
+    pub fn new(app_state: Entity<AppState>, cx: &mut Context<Self>) -> Self {
         Self {
             app_state,
-            focus_handle,
+            focus_handle: cx.focus_handle(),
             end_screen: None,
             restart_button: None,
             settings_button: None,
@@ -168,11 +168,11 @@ impl Render for Main {
 
         if text_finished {
             if self.end_screen.is_none() {
-                self.end_screen = Some(cx.new(|_cx| {
+                self.end_screen = Some(cx.new(|cx| {
                     EndScreen::new(
                         self.app_state.clone(),
                         finished_stats.unwrap(),
-                        self.focus_handle.clone(),
+                        cx.focus_handle(),
                     )
                 }));
             }
@@ -198,9 +198,11 @@ impl Render for Main {
             .id("main")
             .focusable()
             .track_focus(&self.focus_handle)
-            .on_hover(cx.listener(|this, _, window, cx| {
+            .on_hover(cx.listener(|this, hovered, window, cx| {
                 // fix having to click into the window for it starting to register typing
-                window.focus(&this.focus_handle, cx);
+                if *hovered {
+                    window.focus(&this.focus_handle, cx);
+                }
             }))
             .flex()
             .size_full()
@@ -250,8 +252,7 @@ impl Root {
         })
         .detach();
 
-        let focus_handle = cx.focus_handle();
-        let main = cx.new(|_cx| Main::new(app_state.clone(), focus_handle.clone()));
+        let main = cx.new(|cx| Main::new(app_state.clone(), cx));
 
         Self {
             app_state,
