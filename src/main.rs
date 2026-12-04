@@ -22,6 +22,55 @@ use text::Text;
 mod end_screen;
 use end_screen::EndScreen;
 
+struct SettingsButton {
+    app_state: Entity<AppState>,
+}
+
+impl SettingsButton {
+    pub fn new(app_state: Entity<AppState>) -> Self {
+        Self { app_state }
+    }
+}
+
+impl Render for SettingsButton {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let state = self.app_state.read(cx);
+        let theme = state.theme.clone();
+
+        let window_width = window.viewport_size().width;
+
+        let height_ratio = (window.viewport_size().height / window_width).min(1.0);
+        let normal_text_size = window_width * 0.03 * height_ratio;
+        let small_text_size = window_width * 0.02 * height_ratio;
+
+        div()
+            .absolute()
+            .top_16()
+            .left_16()
+            .flex()
+            .flex_col()
+            .text_center()
+            .child(
+                div()
+                    .id("settings-btn")
+                    .text_size(normal_text_size)
+                    .text_color(theme.text)
+                    .cursor_pointer()
+                    .hover(|style| style.bg(theme.primary))
+                    .on_click(cx.listener(|this, _event, _window, cx| {
+                        this.app_state.update(cx, |state, cx| {
+                            state.settings_open = true;
+                            cx.notify();
+                        })
+                    }))
+                    .child("Settings"),
+            )
+            .text_size(small_text_size)
+            .text_color(theme.text_muted)
+            .child("[Ctrl ,]")
+    }
+}
+
 struct RestartButton {
     app_state: Entity<AppState>,
 }
@@ -78,6 +127,7 @@ struct Main {
 
     end_screen: Option<Entity<EndScreen>>,
     restart_button: Option<Entity<RestartButton>>,
+    settings_button: Option<Entity<SettingsButton>>,
 }
 
 impl Main {
@@ -87,6 +137,7 @@ impl Main {
             focus_handle,
             end_screen: None,
             restart_button: None,
+            settings_button: None,
         }
     }
 }
@@ -131,23 +182,22 @@ impl Render for Main {
 
         if text_started {
             if self.restart_button.is_none() {
-                println!("New restart button");
-                self.restart_button = Some(cx.new(|_cx| RestartButton::new(self.app_state.clone())))
+                self.restart_button =
+                    Some(cx.new(|_cx| RestartButton::new(self.app_state.clone())));
             }
+            self.settings_button = None;
         } else {
             self.restart_button = None;
+            if self.settings_button.is_none() {
+                self.settings_button =
+                    Some(cx.new(|_cx| SettingsButton::new(self.app_state.clone())));
+            }
         }
 
         div()
             .id("main")
             .focusable()
             .track_focus(&self.focus_handle)
-            .on_key_down(cx.listener(|this, event, _window, cx| {
-                this.app_state.update(cx, |state, cx| {
-                    state.text_state.add_keypress(event);
-                    cx.notify();
-                });
-            }))
             .on_hover(cx.listener(|this, _, window, cx| {
                 // fix having to click into the window for it starting to register typing
                 window.focus(&this.focus_handle, cx);
@@ -164,10 +214,25 @@ impl Render for Main {
                         state.restarting = true;
                         cx.notify();
                     })
+                } else if event.keystroke.key == "," && event.keystroke.modifiers.control {
+                    this.app_state.update(cx, |state, cx| {
+                        state.settings_open = !state.settings_open;
+                        cx.notify();
+                    })
+                } else if !event.keystroke.modifiers.control {
+                    this.app_state.update(cx, |state, cx| {
+                        if state.settings_open {
+                            // Dont type into text when settings are open
+                            return;
+                        }
+                        state.text_state.add_keypress(event);
+                        cx.notify();
+                    });
                 }
             }))
             .child(cx.new(|_cx| container))
             .children(self.restart_button.clone())
+            .children(self.settings_button.clone())
             .children(self.end_screen.clone())
     }
 }
