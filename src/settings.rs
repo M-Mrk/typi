@@ -151,6 +151,7 @@ impl Render for NumberInput {
 
 pub struct Settings {
     app_state: Entity<AppState>,
+    focus_handle: FocusHandle,
 
     test_tgl: Entity<Toggle>,
     number_inp: Entity<NumberInput>,
@@ -189,6 +190,7 @@ impl Settings {
 
         Self {
             app_state,
+            focus_handle: cx.focus_handle(),
             test_tgl,
             number_inp,
             number2_inp,
@@ -205,6 +207,27 @@ impl Render for Settings {
         let width = screen_width * 0.75;
 
         div()
+            .id("settings")
+            .track_focus(&self.focus_handle)
+            .on_hover(cx.listener(|this, hovered, window, cx| {
+                if *hovered {
+                    window.focus(&this.focus_handle, cx);
+                }
+            }))
+            .on_mouse_down_out(cx.listener(|this, _event, _window, cx| {
+                this.app_state.update(cx, |state, cx| {
+                    state.settings_open = false;
+                    cx.notify();
+                })
+            }))
+            .on_key_down(cx.listener(|this, event: &KeyDownEvent, _window, cx| {
+                if event.keystroke.key == "escape" {
+                    this.app_state.update(cx, |state, cx| {
+                        state.settings_open = false;
+                        cx.notify();
+                    })
+                }
+            }))
             .absolute()
             .left_0()
             .h_full()
