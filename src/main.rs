@@ -252,9 +252,7 @@ impl Root {
 
         let focus_handle = cx.focus_handle();
         let main = cx.new(|_cx| Main::new(app_state.clone(), focus_handle.clone()));
-        let settings = cx.new(|_cx| Settings {
-            app_state: app_state.clone(),
-        });
+        let settings = cx.new(|_cx| Settings::new(app_state.clone()));
 
         Self {
             app_state,
