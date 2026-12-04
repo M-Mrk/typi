@@ -1,6 +1,6 @@
 use gpui::{
-    App, ClickEvent, Div, Entity, FocusHandle, KeyDownEvent, Render, SharedString, Window, div,
-    prelude::*, relative,
+    App, Div, Entity, FocusHandle, KeyDownEvent, Render, SharedString, Window, div, prelude::*,
+    relative,
 };
 
 use crate::state::{AppState, Theme};
@@ -23,7 +23,6 @@ struct Toggle {
     app_state: Entity<AppState>,
     get: fn(&AppState) -> bool,
     set: fn(&mut AppState, bool),
-    focus_handle: FocusHandle,
 }
 impl Toggle {
     fn new(
@@ -31,20 +30,18 @@ impl Toggle {
         app_state: Entity<AppState>,
         get: fn(&AppState) -> bool,
         set: fn(&mut AppState, bool),
-        cx: &mut Context<Self>,
     ) -> Self {
         Self {
             id: id.into(),
             app_state,
             get,
             set,
-            focus_handle: cx.focus_handle(),
         }
     }
 }
 
 impl Render for Toggle {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.app_state.read(cx);
         let theme = state.theme.clone();
         let item_state = (self.get)(state);
@@ -52,7 +49,7 @@ impl Render for Toggle {
         div()
             .id(self.id.clone())
             .cursor_pointer()
-            .on_click(cx.listener(|this, _event, window, cx| {
+            .on_click(cx.listener(|this, _event, _window, cx| {
                 let (get, set) = (this.get, this.set);
                 this.app_state.update(cx, |state, cx| {
                     set(state, !get(state));
@@ -84,43 +81,71 @@ impl Render for Toggle {
     }
 }
 
-fn settings_number_input(
-    theme: &Theme,
-    id: impl Into<SharedString>,
-    label: impl Into<SharedString>,
-    state: u32,
-    focus_handle: &FocusHandle,
-    call_back: impl Fn(&KeyDownEvent, &mut Window, &mut App) + 'static,
-) -> impl IntoElement {
-    let id: SharedString = id.into();
-    let num_text = state.to_string();
-    let focus_handle = focus_handle.clone();
+struct NumberInput {
+    id: SharedString,
+    app_state: Entity<AppState>,
+    get: fn(&AppState) -> u32,
+    set: fn(&mut AppState, u32),
+    focus_handle: FocusHandle,
+}
 
-    settings_entry(theme, label).child(
+impl NumberInput {
+    fn new(
+        id: impl Into<SharedString>,
+        app_state: Entity<AppState>,
+        get: fn(&AppState) -> u32,
+        set: fn(&mut AppState, u32),
+        cx: &mut Context<Self>,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            app_state,
+            get,
+            set,
+            focus_handle: cx.focus_handle(),
+        }
+    }
+
+    fn apply_digit_key_down(current: u32, key: &str) -> u32 {
+        if key == "backspace" {
+            current / 10
+        } else if key.parse::<u32>().is_ok() {
+            current.saturating_mul(10) + key.parse::<u32>().unwrap()
+        } else {
+            current
+        }
+    }
+}
+
+impl Render for NumberInput {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let state = self.app_state.read(cx);
+        let theme = state.theme.clone();
+        let item_state = (self.get)(state);
+        let focus = self.focus_handle.clone();
+
         div()
-            .id(id)
-            .track_focus(&focus_handle)
+            .id(self.id.clone())
+            .track_focus(&focus)
             .cursor_text()
             .on_click(move |_event, window, cx| {
-                window.focus(&focus_handle, cx);
+                window.focus(&focus, cx);
             })
             .border_1()
             .focus(|style| style.border_color(theme.primary))
-            .on_key_down(call_back)
+            .on_key_down(cx.listener(|this, event: &KeyDownEvent, _window, cx| {
+                let (get, set) = (this.get, this.set);
+                this.app_state.update(cx, |state, cx| {
+                    let new = NumberInput::apply_digit_key_down(get(state), &event.keystroke.key)
+                        .clamp(0, 100);
+                    set(state, new);
+                    cx.notify();
+                })
+            }))
             .min_w(relative(0.1))
             .bg(theme.text_muted)
             .text_right()
-            .child(div().overflow_hidden().pr_2().child(num_text)),
-    )
-}
-
-fn apply_digit_key_down(current: u32, key: &str) -> u32 {
-    if key == "backspace" {
-        current / 10
-    } else if key.parse::<u32>().is_ok() {
-        current.saturating_mul(10) + key.parse::<u32>().unwrap()
-    } else {
-        current
+            .child(div().overflow_hidden().pr_2().child(item_state.to_string()))
     }
 }
 
@@ -128,20 +153,36 @@ pub struct Settings {
     app_state: Entity<AppState>,
 
     test_tgl: Entity<Toggle>,
-    num: u32,
-    num_focus: FocusHandle,
-    num2: u32,
-    num2_focus: FocusHandle,
+    number_inp: Entity<NumberInput>,
+    number2_inp: Entity<NumberInput>,
 }
 
 impl Settings {
     pub fn new(app_state: Entity<AppState>, cx: &mut Context<Self>) -> Self {
-        let test_tgl = cx.new(|cx| {
+        let test_tgl = cx.new(|_cx| {
             Toggle::new(
                 "test-tgl",
                 app_state.clone(),
                 |s| s.test_bool,
                 |s, v| s.test_bool = v,
+            )
+        });
+
+        let number_inp = cx.new(|cx| {
+            NumberInput::new(
+                "number-inp",
+                app_state.clone(),
+                |s| s.test_number,
+                |s, v| s.test_number = v,
+                cx,
+            )
+        });
+        let number2_inp = cx.new(|cx| {
+            NumberInput::new(
+                "number2-inp",
+                app_state.clone(),
+                |s| s.test_number2,
+                |s, v| s.test_number2 = v,
                 cx,
             )
         });
@@ -149,11 +190,8 @@ impl Settings {
         Self {
             app_state,
             test_tgl,
-
-            num: 12,
-            num2: 1,
-            num_focus: cx.focus_handle(),
-            num2_focus: cx.focus_handle(),
+            number_inp,
+            number2_inp,
         }
     }
 }
@@ -165,18 +203,6 @@ impl Render for Settings {
 
         let screen_width = window.viewport_size().width;
         let width = screen_width * 0.75;
-
-        let num_inp_call_back = cx.listener(|this, event: &KeyDownEvent, _window, cx| {
-            let key = event.keystroke.key.clone();
-            this.num = apply_digit_key_down(this.num, &key).clamp(0, 100);
-            cx.notify();
-        });
-
-        let num2_inp_call_back = cx.listener(|this, event: &KeyDownEvent, _window, cx| {
-            let key = event.keystroke.key.clone();
-            this.num2 = apply_digit_key_down(this.num2, &key).clamp(0, 100);
-            cx.notify();
-        });
 
         div()
             .absolute()
@@ -190,21 +216,7 @@ impl Render for Settings {
             .pt_16()
             .gap_4()
             .child(settings_entry(&theme, "test").child(self.test_tgl.clone()))
-            .child(settings_number_input(
-                &theme,
-                "number-inp",
-                "number",
-                self.num,
-                &self.num_focus,
-                num_inp_call_back,
-            ))
-            .child(settings_number_input(
-                &theme,
-                "number2-inp",
-                "number",
-                self.num2,
-                &self.num2_focus,
-                num2_inp_call_back,
-            ))
+            .child(settings_entry(&theme, "num1").child(self.number_inp.clone()))
+            .child(settings_entry(&theme, "num1").child(self.number2_inp.clone()))
     }
 }

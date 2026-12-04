@@ -23,6 +23,8 @@ pub struct AppState {
     pub restarting: bool,
 
     pub test_bool: bool,
+    pub test_number: u32,
+    pub test_number2: u32,
 }
 
 impl AppState {
@@ -35,6 +37,8 @@ impl AppState {
             restarting: false,
 
             test_bool: false,
+            test_number: 12,
+            test_number2: 6,
         }
     }
 }
