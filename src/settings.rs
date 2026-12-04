@@ -18,18 +18,47 @@ fn settings_entry(theme: &Theme, label: impl Into<SharedString>) -> Div {
         .child(div().text_left().min_w_0().truncate().child(label.into()))
 }
 
-fn settings_toggle(
-    theme: &Theme,
-    id: impl Into<SharedString>,
-    label: impl Into<SharedString>,
-    state: bool,
-    call_back: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-) -> impl IntoElement {
-    settings_entry(theme, label).child(
+struct Toggle {
+    id: SharedString,
+    app_state: Entity<AppState>,
+    get: fn(&AppState) -> bool,
+    set: fn(&mut AppState, bool),
+    focus_handle: FocusHandle,
+}
+impl Toggle {
+    fn new(
+        id: impl Into<SharedString>,
+        app_state: Entity<AppState>,
+        get: fn(&AppState) -> bool,
+        set: fn(&mut AppState, bool),
+        cx: &mut Context<Self>,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            app_state,
+            get,
+            set,
+            focus_handle: cx.focus_handle(),
+        }
+    }
+}
+
+impl Render for Toggle {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let state = self.app_state.read(cx);
+        let theme = state.theme.clone();
+        let item_state = (self.get)(state);
+
         div()
-            .id(id.into())
+            .id(self.id.clone())
             .cursor_pointer()
-            .on_click(call_back)
+            .on_click(cx.listener(|this, _event, window, cx| {
+                let (get, set) = (this.get, this.set);
+                this.app_state.update(cx, |state, cx| {
+                    set(state, !get(state));
+                    cx.notify();
+                })
+            }))
             .w(relative(0.1))
             .bg(theme.text_muted)
             .p_1()
@@ -43,16 +72,16 @@ fn settings_toggle(
                     .self_flex_start()
                     .h_full()
                     .w(relative(0.5))
-                    .when(!state, |this| this.bg(gpui::red())),
+                    .when(!item_state, |this| this.bg(gpui::red())),
             )
             .child(
                 div()
                     .self_flex_end()
                     .h_full()
                     .w(relative(0.5))
-                    .when(state, |this| this.bg(gpui::green())),
-            ),
-    )
+                    .when(item_state, |this| this.bg(gpui::green())),
+            )
+    }
 }
 
 fn settings_number_input(
@@ -98,7 +127,7 @@ fn apply_digit_key_down(current: u32, key: &str) -> u32 {
 pub struct Settings {
     app_state: Entity<AppState>,
 
-    test: bool,
+    test_tgl: Entity<Toggle>,
     num: u32,
     num_focus: FocusHandle,
     num2: u32,
@@ -107,9 +136,20 @@ pub struct Settings {
 
 impl Settings {
     pub fn new(app_state: Entity<AppState>, cx: &mut Context<Self>) -> Self {
+        let test_tgl = cx.new(|cx| {
+            Toggle::new(
+                "test-tgl",
+                app_state.clone(),
+                |s| s.test_bool,
+                |s, v| s.test_bool = v,
+                cx,
+            )
+        });
+
         Self {
             app_state,
-            test: false,
+            test_tgl,
+
             num: 12,
             num2: 1,
             num_focus: cx.focus_handle(),
@@ -149,16 +189,7 @@ impl Render for Settings {
             .flex_col()
             .pt_16()
             .gap_4()
-            .child(settings_toggle(
-                &theme,
-                "test-tgl",
-                "test",
-                self.test,
-                cx.listener(|this, _event, _window, cx| {
-                    this.test = !this.test;
-                    cx.notify();
-                }),
-            ))
+            .child(settings_entry(&theme, "test").child(self.test_tgl.clone()))
             .child(settings_number_input(
                 &theme,
                 "number-inp",

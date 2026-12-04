@@ -21,6 +21,8 @@ pub struct AppState {
     pub text_state: Text,
     pub settings_open: bool,
     pub restarting: bool,
+
+    pub test_bool: bool,
 }
 
 impl AppState {
@@ -31,6 +33,8 @@ impl AppState {
             settings_open: false,
             text_state,
             restarting: false,
+
+            test_bool: false,
         }
     }
 }
