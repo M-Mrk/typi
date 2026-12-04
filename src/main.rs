@@ -240,7 +240,7 @@ impl Render for Main {
 struct Root {
     app_state: Entity<AppState>,
     main: Entity<Main>,
-    settings: Entity<Settings>,
+    settings: Option<Entity<Settings>>,
 }
 
 impl Root {
@@ -252,12 +252,11 @@ impl Root {
 
         let focus_handle = cx.focus_handle();
         let main = cx.new(|_cx| Main::new(app_state.clone(), focus_handle.clone()));
-        let settings = cx.new(|_cx| Settings::new(app_state.clone()));
 
         Self {
             app_state,
             main,
-            settings,
+            settings: None,
         }
     }
 }
@@ -277,18 +276,20 @@ impl Render for Root {
             })
         }
 
-        let settings = if settings_open {
-            Some(self.settings.clone())
+        if settings_open {
+            if self.settings.is_none() {
+                self.settings = Some(cx.new(|cx| Settings::new(self.app_state.clone(), cx)));
+            }
         } else {
-            None
-        };
+            self.settings = None;
+        }
 
         div()
             .id("root")
             .font(font)
             .size_full()
             .child(self.main.clone())
-            .children(settings)
+            .children(self.settings.clone())
     }
 }
 
