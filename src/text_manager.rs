@@ -3,7 +3,18 @@
 use crate::text::Text;
 
 fn clean_text(input: &str) -> String {
-    let replace_map = [("’", "'"), ("—", "-"), ("\r\n", " "), ("\n", " ")];
+    let replace_map = [
+        // styled apostrophees
+        ("’", "'"),
+        // dashes
+        ("—", "-"),
+        // new lines
+        ("\r\n", " "),
+        ("\n", " "),
+        // styled quotes
+        ("”", "\""),
+        ("“", "\""),
+    ];
     let mut output = input.trim().to_string();
     for (v, r) in replace_map {
         output = output.replace(v, r);
@@ -31,6 +42,7 @@ pub struct TextManager {
     selected_text: usize,
 
     pub chars_per_row: usize,
+    pub words_in_window: usize,
 }
 
 impl TextManager {
@@ -39,6 +51,7 @@ impl TextManager {
             embedded_texts,
             selected_text: 0,
             chars_per_row: 30,
+            words_in_window: 25,
         }
     }
 
@@ -56,8 +69,35 @@ impl TextManager {
         }
     }
 
+    fn find_nth_space_pos(text: &str, nth: usize) -> Option<usize> {
+        text.char_indices()
+            .filter(|&(_, c)| c == ' ')
+            .nth(nth)
+            .map(|(idx, _)| idx)
+    }
+
     pub fn get_text(&self) -> Text {
-        let text_window = self.embedded_texts[self.selected_text].text.clone();
+        let full_text_window = self.embedded_texts[self.selected_text].text.clone();
+        let num_words = full_text_window.split(' ').count() + 1;
+        if num_words < self.words_in_window {
+            return Text::new(full_text_window, self.chars_per_row);
+        }
+
+        let max_offset = num_words - self.words_in_window;
+        let offset = rand::random_range(0..=max_offset);
+
+        let start_pos = self::TextManager::find_nth_space_pos(&full_text_window, offset).unwrap();
+        let left_trimmed_window = full_text_window
+            .split_at(start_pos + 1)
+            .1
+            .trim()
+            .to_string();
+
+        let end_pos =
+            TextManager::find_nth_space_pos(&left_trimmed_window, self.words_in_window - 1)
+                .unwrap();
+        let text_window = left_trimmed_window.split_at(end_pos).0.trim().to_string();
+
         Text::new(text_window, self.chars_per_row)
     }
 

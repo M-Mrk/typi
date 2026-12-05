@@ -29,6 +29,7 @@ pub struct Settings {
 
     text_dropdown: Entity<Dropdown>,
     chars_per_row_input: Entity<Number>,
+    words_in_window_input: Entity<Number>,
 }
 
 impl Settings {
@@ -56,12 +57,26 @@ impl Settings {
                 cx,
             )
         });
+        let words_in_window_input = cx.new(|cx| {
+            Number::new(
+                "words-number",
+                app_state.clone(),
+                |s| s.text_manager.words_in_window as u32,
+                |s, v| {
+                    s.text_manager.words_in_window = v as usize;
+                    s.restart();
+                },
+                cx,
+            )
+        });
 
         Self {
             app_state,
             focus_handle: cx.focus_handle(),
+
             text_dropdown,
             chars_per_row_input,
+            words_in_window_input,
         }
     }
 }
@@ -108,5 +123,8 @@ impl Render for Settings {
             .gap_4()
             .child(settings_entry(&theme, "Text").child(self.text_dropdown.clone()))
             .child(settings_entry(&theme, "Chars per row").child(self.chars_per_row_input.clone()))
+            .child(
+                settings_entry(&theme, "Number of words").child(self.words_in_window_input.clone()),
+            )
     }
 }
