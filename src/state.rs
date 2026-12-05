@@ -25,6 +25,7 @@ pub struct AppState {
     pub test_bool: bool,
     pub test_number: u32,
     pub test_number2: u32,
+    pub test_string: String,
 }
 
 impl AppState {
@@ -39,6 +40,7 @@ impl AppState {
             test_bool: false,
             test_number: 12,
             test_number2: 6,
+            test_string: "initial".to_string(),
         }
     }
 }

@@ -1,5 +1,6 @@
 use gpui::{
-    Div, Entity, FocusHandle, KeyDownEvent, Render, SharedString, Window, div, prelude::*, relative,
+    Div, Entity, FocusHandle, KeyDownEvent, Render, SharedString, Stateful, Window, div,
+    prelude::*, relative,
 };
 
 use crate::state::{AppState, Theme};
@@ -148,39 +149,15 @@ impl Render for NumberInput {
     }
 }
 
-struct DropdownElement {
-    theme: Theme,
-    id: SharedString,
-    option: String,
-}
-impl DropdownElement {
-    pub fn new(theme: Theme, id: impl Into<SharedString>, option: String) -> Self {
-        Self {
-            theme,
-            id: id.into(),
-            option,
-        }
-    }
-}
-impl Render for DropdownElement {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        div()
-            .id(self.id.clone())
-            .cursor_pointer()
-            .hover(|style| style.bg(self.theme.primary))
-            .child(self.option.clone())
-    }
-}
-
 struct Dropdown {
     id: SharedString,
     app_state: Entity<AppState>,
+    options: Vec<String>,
     get: fn(&AppState) -> String,
     set: fn(&mut AppState, String),
     focus_handle: FocusHandle,
 
     opened: bool,
-    options: Vec<Entity<DropdownElement>>,
 }
 
 impl Dropdown {
@@ -192,22 +169,15 @@ impl Dropdown {
         set: fn(&mut AppState, String),
         cx: &mut Context<Self>,
     ) -> Self {
-        let theme = app_state.read(cx).theme.clone();
-        let opt_ents = options
-            .into()
-            .into_iter()
-            .map(|opt| cx.new(|_cx| DropdownElement::new(theme.clone(), opt.clone(), opt.clone())))
-            .collect();
-
         Self {
             id: id.into(),
             app_state,
+            options: options.into(),
             get,
             set,
             focus_handle: cx.focus_handle(),
 
             opened: false,
-            options: opt_ents,
         }
     }
 }
@@ -216,9 +186,9 @@ impl Render for Dropdown {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.app_state.read(cx);
         let theme = state.theme.clone();
-        let item_state = (self.get)(state);
+        let current_value = (self.get)(state);
 
-        let id_string: String = self.id.clone().into();
+        let trigger_id = format!("{}-trigger", self.id);
 
         div()
             .id(self.id.clone())
@@ -228,19 +198,50 @@ impl Render for Dropdown {
             .on_mouse_down_out(cx.listener(|this, _event, _window, _cx| this.opened = false))
             .child(
                 div()
-                    .id(id_string + "-trigger")
+                    .id(trigger_id)
                     .p_1()
                     .border_1()
                     .hover(|style| style.border_color(theme.primary))
                     .on_click(cx.listener(|this, _event, _window, cx| {
                         this.opened = !this.opened;
                         cx.notify();
-                        println!("Clicked");
                     }))
                     .cursor_pointer()
-                    .child(item_state + " ▼"),
+                    .child(current_value.clone() + " ▼"),
             )
-            .when(self.opened, |div| div.children(self.options.clone()))
+            .when(self.opened, |el| {
+                el.children(
+                    self.options
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(idx, opt)| -> Option<Stateful<Div>> {
+                            if opt == &current_value {
+                                None
+                            } else {
+                                let value = opt.clone();
+                                let id = format!("{}-opt-{}", self.id, idx);
+                                let state_ent = self.app_state.clone();
+                                let set_fn = self.set;
+
+                                Some(
+                                    div()
+                                        .id(id)
+                                        .cursor_pointer()
+                                        .hover(|style| style.bg(theme.primary))
+                                        .on_click(cx.listener(move |this, _event, _window, cx| {
+                                            state_ent.update(cx, |state, cx| {
+                                                set_fn(state, value.clone());
+                                                this.opened = false;
+                                                cx.notify();
+                                            });
+                                        }))
+                                        .child(opt.clone()),
+                                )
+                            }
+                        })
+                        .collect::<Vec<_>>(),
+                )
+            })
     }
 }
 
@@ -288,9 +289,14 @@ impl Settings {
             Dropdown::new(
                 "dropdown",
                 app_state.clone(),
-                vec!["as".to_string(), "bs".to_string(), "cs".to_string()],
-                |s| s.test_number.to_string(),
-                |s, v| s.test_number = v.parse().unwrap(),
+                vec![
+                    "initial".to_string(),
+                    "option1".to_string(),
+                    "option2".to_string(),
+                    "option3".to_string(),
+                ],
+                |s| s.test_string.clone(),
+                |s, v| s.test_string = v,
                 cx,
             )
         });
