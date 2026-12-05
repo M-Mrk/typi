@@ -54,7 +54,7 @@ impl Render for Number {
             .on_click(move |_event, window, cx| {
                 window.focus(&focus, cx);
             })
-            .border_1()
+            .border_4()
             .focus(|style| style.border_color(theme.primary))
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, _window, cx| {
                 let (get, set) = (this.get, this.set);

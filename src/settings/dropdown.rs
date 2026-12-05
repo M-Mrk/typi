@@ -50,7 +50,7 @@ impl Render for Dropdown {
                 div()
                     .id(trigger_id)
                     .p_1()
-                    .border_1()
+                    .border_4()
                     .hover(|style| style.border_color(theme.primary))
                     .on_click(cx.listener(|this, _event, _window, cx| {
                         this.opened = !this.opened;

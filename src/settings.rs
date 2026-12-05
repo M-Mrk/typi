@@ -40,11 +40,15 @@ pub struct Settings {
     text_dropdown: Entity<Dropdown>,
     chars_per_row_input: Entity<Number>,
     words_in_window_input: Entity<Number>,
+
+    theme_dropdown: Entity<Dropdown>,
 }
 
 impl Settings {
     pub fn new(app_state: Entity<AppState>, cx: &mut Context<Self>) -> Self {
-        let text_names = app_state.read(cx).text_manager.get_text_names();
+        let state = app_state.read(cx);
+        let text_names = state.text_manager.get_text_names();
+        let theme_names = state.theme_manager.get_theme_names();
 
         let text_dropdown = cx.new(|_cx| {
             Dropdown::new(
@@ -80,6 +84,16 @@ impl Settings {
             )
         });
 
+        let theme_dropdown = cx.new(|_cx| {
+            Dropdown::new(
+                "theme-drpdwn",
+                app_state.clone(),
+                theme_names,
+                |s| s.theme_manager.get_selected_theme_name(),
+                |s, v| s.select_theme(v),
+            )
+        });
+
         Self {
             app_state,
             focus_handle: cx.focus_handle(),
@@ -87,6 +101,8 @@ impl Settings {
             text_dropdown,
             chars_per_row_input,
             words_in_window_input,
+
+            theme_dropdown,
         }
     }
 }
@@ -139,5 +155,7 @@ impl Render for Settings {
             .child(
                 settings_entry(&theme, "Number of words").child(self.words_in_window_input.clone()),
             )
+            .child(section(&theme, "Appearance"))
+            .child(settings_entry(&theme, "Theme").child(self.theme_dropdown.clone()))
     }
 }
