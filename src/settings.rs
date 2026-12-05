@@ -10,11 +10,21 @@ mod toggle;
 mod number;
 use number::Number;
 
+fn section(theme: &Theme, label: impl Into<SharedString>) -> Div {
+    div()
+        .w_full()
+        .flex()
+        .flex_col()
+        .text_color(theme.text)
+        .text_3xl()
+        .child(label.into())
+        .child(div().w_full().h_2().bg(theme.text_muted))
+}
+
 fn settings_entry(theme: &Theme, label: impl Into<SharedString>) -> Div {
     div()
         .w_full()
-        .pl_16()
-        .pr_16()
+        .pl_6()
         .flex()
         .flex_row()
         .justify_between()
@@ -121,6 +131,9 @@ impl Render for Settings {
             .flex_col()
             .pt_16()
             .gap_4()
+            .pl_16()
+            .pr_16()
+            .child(section(&theme, "Text"))
             .child(settings_entry(&theme, "Text").child(self.text_dropdown.clone()))
             .child(settings_entry(&theme, "Chars per row").child(self.chars_per_row_input.clone()))
             .child(
