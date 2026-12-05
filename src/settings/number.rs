@@ -1,4 +1,3 @@
-#![allow(dead_code)] // WARNING: Remove once Number gets used in settings
 use gpui::{
     Entity, FocusHandle, KeyDownEvent, Render, SharedString, Window, div, prelude::*, relative,
 };
@@ -14,7 +13,7 @@ pub struct Number {
 }
 
 impl Number {
-    fn new(
+    pub fn new(
         id: impl Into<SharedString>,
         app_state: Entity<AppState>,
         get: fn(&AppState) -> u32,

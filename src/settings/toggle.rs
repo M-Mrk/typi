@@ -10,7 +10,7 @@ pub struct Toggle {
     set: fn(&mut AppState, bool),
 }
 impl Toggle {
-    fn new(
+    pub fn new(
         id: impl Into<SharedString>,
         app_state: Entity<AppState>,
         get: fn(&AppState) -> bool,

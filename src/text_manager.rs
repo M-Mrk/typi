@@ -29,6 +29,8 @@ impl EmbeddedText {
 pub struct TextManager {
     embedded_texts: Vec<EmbeddedText>,
     selected_text: usize,
+
+    pub chars_per_row: usize,
 }
 
 impl TextManager {
@@ -36,6 +38,7 @@ impl TextManager {
         Self {
             embedded_texts,
             selected_text: 0,
+            chars_per_row: 30,
         }
     }
 
@@ -55,7 +58,7 @@ impl TextManager {
 
     pub fn get_text(&self) -> Text {
         let text_window = self.embedded_texts[self.selected_text].text.clone();
-        Text::new(text_window, 30)
+        Text::new(text_window, self.chars_per_row)
     }
 
     pub fn get_text_names(&self) -> Vec<String> {

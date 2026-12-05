@@ -8,6 +8,7 @@ use dropdown::Dropdown;
 mod toggle;
 
 mod number;
+use number::Number;
 
 fn settings_entry(theme: &Theme, label: impl Into<SharedString>) -> Div {
     div()
@@ -27,6 +28,7 @@ pub struct Settings {
     focus_handle: FocusHandle,
 
     text_dropdown: Entity<Dropdown>,
+    chars_per_row_input: Entity<Number>,
 }
 
 impl Settings {
@@ -42,11 +44,24 @@ impl Settings {
                 |s, v| s.select_text(v),
             )
         });
+        let chars_per_row_input = cx.new(|cx| {
+            Number::new(
+                "chars-number",
+                app_state.clone(),
+                |s| s.text_manager.chars_per_row as u32,
+                |s, v| {
+                    s.text_manager.chars_per_row = v as usize;
+                    s.restart();
+                },
+                cx,
+            )
+        });
 
         Self {
             app_state,
             focus_handle: cx.focus_handle(),
             text_dropdown,
+            chars_per_row_input,
         }
     }
 }
@@ -92,5 +107,6 @@ impl Render for Settings {
             .pt_16()
             .gap_4()
             .child(settings_entry(&theme, "Text").child(self.text_dropdown.clone()))
+            .child(settings_entry(&theme, "Chars per row").child(self.chars_per_row_input.clone()))
     }
 }
