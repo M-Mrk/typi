@@ -21,11 +21,6 @@ pub struct AppState {
     pub text_state: Text,
     pub settings_open: bool,
     pub restarting: bool,
-
-    pub test_bool: bool,
-    pub test_number: u32,
-    pub test_number2: u32,
-    pub test_string: String,
 }
 
 impl AppState {
@@ -36,11 +31,12 @@ impl AppState {
             settings_open: false,
             text_state,
             restarting: false,
+        }
+    }
 
-            test_bool: false,
-            test_number: 12,
-            test_number2: 6,
-            test_string: "initial".to_string(),
+    pub fn select_text(&mut self, name: String) {
+        if self.text_manager.set_selected_text(name).is_ok() {
+            self.text_state = Text::new(self.text_manager.get_text(), 30)
         }
     }
 }

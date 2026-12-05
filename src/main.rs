@@ -22,6 +22,8 @@ use text::Text;
 mod end_screen;
 use end_screen::EndScreen;
 
+use crate::text_manager::EmbeddedText;
+
 struct SettingsButton {
     app_state: Entity<AppState>,
 }
@@ -272,7 +274,7 @@ impl Render for Root {
 
         if restarting {
             self.app_state.update(cx, |state, _cx| {
-                state.text_state = Text::new(state.text_manager.get_long_test_text(), 30);
+                state.text_state = Text::new(state.text_manager.get_text(), 30);
                 state.restarting = false;
             })
         }
@@ -315,25 +317,35 @@ fn main() {
     };
 
     gpui_platform::application().run(|cx: &mut App| {
-        let text_manager = TextManager::new();
+        let embedded_texts = vec![
+            EmbeddedText::new(
+                include_bytes!("../assets/texts/the-war-of-worlds.txt"),
+                "The War of Worlds",
+            ),
+            EmbeddedText::new(
+                include_bytes!("../assets/texts/lorem-ipsum.txt"),
+                "Lorem Ipsum",
+            ),
+        ];
+        let text_manager = TextManager::new(embedded_texts);
         let text_state = Text::new(text_manager.get_text(), 30);
         let app_state = cx.new(|_cx| AppState::new(theme, text_manager, text_state));
 
         cx.text_system()
             .add_fonts(vec![Cow::Borrowed(
-                include_bytes!("../assets/JetBrainsMono-Regular.ttf").as_slice(),
+                include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf").as_slice(),
             )])
             .expect("Failed to load embedded JetBrainsMono regular font!");
 
         cx.text_system()
             .add_fonts(vec![Cow::Borrowed(
-                include_bytes!("../assets/SpaceMono-Regular.ttf").as_slice(),
+                include_bytes!("../assets/fonts/SpaceMono-Regular.ttf").as_slice(),
             )])
             .expect("Failed to load embedded SpaceMono regular font!");
 
         cx.text_system()
             .add_fonts(vec![Cow::Borrowed(
-                include_bytes!("../assets/SpaceMono-Bold.ttf").as_slice(),
+                include_bytes!("../assets/fonts/SpaceMono-Bold.ttf").as_slice(),
             )])
             .expect("Failed to load embedded SpaceMono bold font!");
 

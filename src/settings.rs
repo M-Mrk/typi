@@ -155,7 +155,6 @@ struct Dropdown {
     options: Vec<String>,
     get: fn(&AppState) -> String,
     set: fn(&mut AppState, String),
-    focus_handle: FocusHandle,
 
     opened: bool,
 }
@@ -167,7 +166,6 @@ impl Dropdown {
         options: impl Into<Vec<String>>,
         get: fn(&AppState) -> String,
         set: fn(&mut AppState, String),
-        cx: &mut Context<Self>,
     ) -> Self {
         Self {
             id: id.into(),
@@ -175,7 +173,6 @@ impl Dropdown {
             options: options.into(),
             get,
             set,
-            focus_handle: cx.focus_handle(),
 
             opened: false,
         }
@@ -249,65 +246,27 @@ pub struct Settings {
     app_state: Entity<AppState>,
     focus_handle: FocusHandle,
 
-    test_tgl: Entity<Toggle>,
-    number_inp: Entity<NumberInput>,
-    number2_inp: Entity<NumberInput>,
-    dropdown: Entity<Dropdown>,
+    text_dropdown: Entity<Dropdown>,
 }
 
 impl Settings {
     pub fn new(app_state: Entity<AppState>, cx: &mut Context<Self>) -> Self {
-        let test_tgl = cx.new(|_cx| {
-            Toggle::new(
-                "test-tgl",
-                app_state.clone(),
-                |s| s.test_bool,
-                |s, v| s.test_bool = v,
-            )
-        });
+        let text_names = app_state.read(cx).text_manager.get_text_names();
 
-        let number_inp = cx.new(|cx| {
-            NumberInput::new(
-                "number-inp",
-                app_state.clone(),
-                |s| s.test_number,
-                |s, v| s.test_number = v,
-                cx,
-            )
-        });
-        let number2_inp = cx.new(|cx| {
-            NumberInput::new(
-                "number2-inp",
-                app_state.clone(),
-                |s| s.test_number2,
-                |s, v| s.test_number2 = v,
-                cx,
-            )
-        });
-
-        let dropdown = cx.new(|cx| {
+        let text_dropdown = cx.new(|_cx| {
             Dropdown::new(
-                "dropdown",
+                "text-drpdwn",
                 app_state.clone(),
-                vec![
-                    "initial".to_string(),
-                    "option1".to_string(),
-                    "option2".to_string(),
-                    "option3".to_string(),
-                ],
-                |s| s.test_string.clone(),
-                |s, v| s.test_string = v,
-                cx,
+                text_names,
+                |s| s.text_manager.get_selected_text_name(),
+                |s, v| s.select_text(v),
             )
         });
 
         Self {
             app_state,
             focus_handle: cx.focus_handle(),
-            test_tgl,
-            number_inp,
-            number2_inp,
-            dropdown,
+            text_dropdown,
         }
     }
 }
@@ -352,9 +311,6 @@ impl Render for Settings {
             .flex_col()
             .pt_16()
             .gap_4()
-            .child(settings_entry(&theme, "test").child(self.test_tgl.clone()))
-            .child(settings_entry(&theme, "num1").child(self.number_inp.clone()))
-            .child(settings_entry(&theme, "num1").child(self.number2_inp.clone()))
-            .child(settings_entry(&theme, "dropdown").child(self.dropdown.clone()))
+            .child(settings_entry(&theme, "Text").child(self.text_dropdown.clone()))
     }
 }

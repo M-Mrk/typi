@@ -1,27 +1,68 @@
-// PLACEHOLDER IMPLEMENTATION
-// real one should be able to read txts from a path
+//TODO: make it able to read txts from an external path
+
+fn clean_text(input: &str) -> String {
+    let replace_map = [("’", "'"), ("—", "-"), ("\r\n", " "), ("\n", " ")];
+    let mut output = input.trim().to_string();
+    for (v, r) in replace_map {
+        output = output.replace(v, r);
+    }
+    output
+}
+
+pub struct EmbeddedText {
+    text: String,
+    name: String,
+}
+
+impl EmbeddedText {
+    pub fn new(text_bytes: &[u8], name: &str) -> Self {
+        let raw_text = String::from_utf8_lossy(text_bytes);
+        Self {
+            text: clean_text(&raw_text),
+            name: name.to_string(),
+        }
+    }
+}
 
 pub struct TextManager {
-    text: String,
+    embedded_texts: Vec<EmbeddedText>,
+    selected_text: usize,
 }
 
 impl TextManager {
-    pub fn new() -> Self {
-        let text = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est.".to_string();
+    pub fn new(embedded_texts: Vec<EmbeddedText>) -> Self {
+        Self {
+            embedded_texts,
+            selected_text: 0,
+        }
+    }
 
-        Self { text }
+    pub fn set_selected_text(&mut self, name: String) -> Result<(), ()> {
+        let pos = self.embedded_texts.iter().position(|emb| emb.name == name);
+        if let Some(p) = pos {
+            self.selected_text = p;
+            Ok(())
+        } else {
+            println!(
+                "Warining: Tried to set embedded text but given name doesn't exist: {}",
+                name
+            );
+            Err(())
+        }
     }
 
     pub fn get_text(&self) -> String {
-        self.text.clone()
+        self.embedded_texts[self.selected_text].text.clone()
     }
 
-    pub fn get_short_test_text(&self) -> String {
-        "This is a short testing text. Woah this text is so short, but still 3 rows long! Or is it?"
-            .to_string()
+    pub fn get_text_names(&self) -> Vec<String> {
+        self.embedded_texts
+            .iter()
+            .map(|emb| emb.name.clone())
+            .collect()
     }
 
-    pub fn get_long_test_text(&self) -> String {
-        "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est.".to_string()
+    pub fn get_selected_text_name(&self) -> String {
+        self.embedded_texts[self.selected_text].name.clone()
     }
 }
