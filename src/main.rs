@@ -110,8 +110,7 @@ impl Render for RestartButton {
                     .hover(|style| style.bg(theme.primary))
                     .on_click(cx.listener(|this, _event, _window, cx| {
                         this.app_state.update(cx, |state, cx| {
-                            println!("Restarting");
-                            state.restarting = true;
+                            state.restart();
                             cx.notify();
                         })
                     }))
@@ -214,8 +213,7 @@ impl Render for Main {
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, _window, cx| {
                 if event.keystroke.key == "r" && event.keystroke.modifiers.control {
                     this.app_state.update(cx, |state, cx| {
-                        println!("Restarting text");
-                        state.restarting = true;
+                        state.restart();
                         cx.notify();
                     })
                 } else if event.keystroke.key == "," && event.keystroke.modifiers.control {
@@ -268,16 +266,8 @@ impl Render for Root {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.app_state.read(cx);
         let settings_open = state.settings_open;
-        let restarting = state.restarting;
 
         let font = state.theme.font.clone();
-
-        if restarting {
-            self.app_state.update(cx, |state, _cx| {
-                state.text_state = Text::new(state.text_manager.get_text(), 30);
-                state.restarting = false;
-            })
-        }
 
         if settings_open {
             if self.settings.is_none() {
@@ -328,8 +318,7 @@ fn main() {
             ),
         ];
         let text_manager = TextManager::new(embedded_texts);
-        let text_state = Text::new(text_manager.get_text(), 30);
-        let app_state = cx.new(|_cx| AppState::new(theme, text_manager, text_state));
+        let app_state = cx.new(|_cx| AppState::new(theme, text_manager));
 
         cx.text_system()
             .add_fonts(vec![Cow::Borrowed(

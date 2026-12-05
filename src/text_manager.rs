@@ -1,5 +1,7 @@
 //TODO: make it able to read txts from an external path
 
+use crate::text::Text;
+
 fn clean_text(input: &str) -> String {
     let replace_map = [("’", "'"), ("—", "-"), ("\r\n", " "), ("\n", " ")];
     let mut output = input.trim().to_string();
@@ -51,8 +53,9 @@ impl TextManager {
         }
     }
 
-    pub fn get_text(&self) -> String {
-        self.embedded_texts[self.selected_text].text.clone()
+    pub fn get_text(&self) -> Text {
+        let text_window = self.embedded_texts[self.selected_text].text.clone();
+        Text::new(text_window, 30)
     }
 
     pub fn get_text_names(&self) -> Vec<String> {

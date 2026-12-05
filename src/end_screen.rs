@@ -47,7 +47,7 @@ impl Render for EndScreen {
                 if event.keystroke.key.as_str() == "enter" {
                     this.app_state.update(cx, |state, cx| {
                         println!("Restarting text");
-                        state.restarting = true;
+                        state.restart();
                         cx.notify();
                     });
                 }
@@ -108,7 +108,7 @@ impl Render for EndScreen {
                             .on_click(cx.listener(|this, _event, _window, cx| {
                                 this.app_state.update(cx, |state, cx| {
                                     println!("Restarting text");
-                                    state.restarting = true;
+                                    state.restart();
                                     cx.notify();
                                 });
                             }))

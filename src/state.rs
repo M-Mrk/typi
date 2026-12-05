@@ -20,23 +20,27 @@ pub struct AppState {
     pub text_manager: TextManager,
     pub text_state: Text,
     pub settings_open: bool,
-    pub restarting: bool,
 }
 
 impl AppState {
-    pub fn new(theme: Theme, text_manager: TextManager, text_state: Text) -> Self {
+    pub fn new(theme: Theme, text_manager: TextManager) -> Self {
+        let text_state = text_manager.get_text();
         Self {
             theme,
             text_manager,
             settings_open: false,
             text_state,
-            restarting: false,
         }
     }
 
     pub fn select_text(&mut self, name: String) {
         if self.text_manager.set_selected_text(name).is_ok() {
-            self.text_state = Text::new(self.text_manager.get_text(), 30)
+            self.text_state = self.text_manager.get_text()
         }
+    }
+
+    pub fn restart(&mut self) {
+        println!("Restarting text!");
+        self.text_state = self.text_manager.get_text();
     }
 }
