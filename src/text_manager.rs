@@ -23,8 +23,8 @@ fn clean_text(input: &str) -> String {
 }
 
 pub struct EmbeddedText {
-    text: String,
     name: String,
+    text: String,
 }
 
 impl EmbeddedText {
@@ -47,6 +47,10 @@ pub struct TextManager {
 
 impl TextManager {
     pub fn new(embedded_texts: Vec<EmbeddedText>) -> Self {
+        if embedded_texts.is_empty() {
+            panic!("TextManager was initialised with empty vec of themes!");
+        }
+
         Self {
             embedded_texts,
             selected_text: 0,

@@ -1,6 +1,6 @@
 use gpui::{Div, Entity, FocusHandle, KeyDownEvent, Render, SharedString, Window, div, prelude::*};
 
-use crate::state::{AppState, Theme};
+use crate::{AppState, Theme};
 
 mod dropdown;
 use dropdown::Dropdown;

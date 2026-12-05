@@ -4,8 +4,11 @@ use gpui::{
 };
 use std::borrow::Cow;
 
+mod theme;
+use theme::{EmbeddedTheme, Theme, ThemeManager};
+
 mod state;
-use state::{AppState, Theme};
+use state::AppState;
 
 mod settings;
 use settings::Settings;
@@ -287,38 +290,28 @@ impl Render for Root {
 }
 
 fn main() {
-    let theme = Theme {
-        background: hsla(0.6111, 0.20, 0.10, 1.0),
-        menu_bgr: hsla(0.6111, 0.18, 0.15, 1.0),
-        font: Font {
-            family: "Space Mono".into(),
+    let embedded_themes = vec![EmbeddedTheme::new(
+        "Default",
+        Theme {
             ..Default::default()
         },
-        primary: hsla(0.7444, 1.0, 0.45, 1.0),
+    )];
+    let theme_manager = ThemeManager::new(embedded_themes);
 
-        text: hsla(0.5833, 0.20, 0.95, 1.0),
-        text_muted: hsla(0.5972, 0.12, 0.65, 1.0),
-        text_error: hsla(0.0000, 0.75, 0.65, 0.5),
-        cursor_highlight: hsla(0.5417, 0.90, 0.60, 0.15),
-        text_font: Font {
-            family: "JetBrains Mono".into(),
-            ..Default::default()
-        },
-    };
+    let embedded_texts = vec![
+        EmbeddedText::new(
+            include_bytes!("../assets/texts/the-war-of-worlds.txt"),
+            "The War of Worlds",
+        ),
+        EmbeddedText::new(
+            include_bytes!("../assets/texts/lorem-ipsum.txt"),
+            "Lorem Ipsum",
+        ),
+    ];
+    let text_manager = TextManager::new(embedded_texts);
 
     gpui_platform::application().run(|cx: &mut App| {
-        let embedded_texts = vec![
-            EmbeddedText::new(
-                include_bytes!("../assets/texts/the-war-of-worlds.txt"),
-                "The War of Worlds",
-            ),
-            EmbeddedText::new(
-                include_bytes!("../assets/texts/lorem-ipsum.txt"),
-                "Lorem Ipsum",
-            ),
-        ];
-        let text_manager = TextManager::new(embedded_texts);
-        let app_state = cx.new(|_cx| AppState::new(theme, text_manager));
+        let app_state = cx.new(|_cx| AppState::new(theme_manager, text_manager));
 
         cx.text_system()
             .add_fonts(vec![Cow::Borrowed(
