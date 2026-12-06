@@ -1,4 +1,9 @@
-use gpui::{Div, Entity, FocusHandle, KeyDownEvent, Render, SharedString, Window, div, prelude::*};
+use std::time::Duration;
+
+use gpui::{
+    Animation, AnimationExt, Div, Entity, FocusHandle, KeyDownEvent, Render, SharedString, Window,
+    div, ease_out_quint, prelude::*,
+};
 
 use crate::{AppState, Theme};
 
@@ -122,6 +127,7 @@ impl Render for Settings {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.app_state.read(cx);
         let theme = state.theme.clone();
+        let ani_dur = state.get_short_anim_dur();
 
         let screen_width = window.viewport_size().width;
         let width = screen_width * 0.75;
@@ -171,5 +177,13 @@ impl Render for Settings {
             .child(section(&theme, "Appearance"))
             .child(settings_entry(&theme, "Theme").child(self.theme_dropdown.clone()))
             .child(settings_entry(&theme, "Animations").child(self.animations_toggle.clone()))
+            .with_animation(
+                "slide-in-from-left",
+                Animation::new(ani_dur).with_easing(ease_out_quint()),
+                move |el, delta| {
+                    let offset = -width * (1.0 - delta);
+                    el.left(offset)
+                },
+            )
     }
 }

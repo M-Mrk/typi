@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use crate::{Text, Theme, text_manager::TextManager, theme::ThemeManager};
 
 pub struct AppState {
@@ -22,6 +24,14 @@ impl AppState {
             text_state,
 
             animations: true,
+        }
+    }
+
+    pub fn get_short_anim_dur(&self) -> Duration {
+        if self.animations {
+            Duration::from_millis(200)
+        } else {
+            Duration::ZERO
         }
     }
 
