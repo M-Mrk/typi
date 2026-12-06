@@ -343,6 +343,10 @@ fn main() {
             include_bytes!("../assets/texts/lorem-ipsum.txt"),
             "Lorem Ipsum",
         ),
+        EmbeddedText::new(
+            include_bytes!("../assets/texts/cheese.txt"),
+            "I want to cheese",
+        ),
     ];
     let text_manager = TextManager::new(embedded_texts);
 
