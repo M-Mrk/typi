@@ -1,4 +1,6 @@
-use gpui::{Div, Entity, Render, SharedString, Stateful, Window, div, prelude::*, relative};
+use gpui::{
+    Div, Entity, Render, SharedString, Stateful, Window, deferred, div, prelude::*, relative,
+};
 
 use crate::AppState;
 
@@ -10,6 +12,7 @@ pub struct Dropdown {
     set: fn(&mut AppState, String),
 
     opened: bool,
+    closed_by_outside: bool,
 }
 
 impl Dropdown {
@@ -28,6 +31,7 @@ impl Dropdown {
             set,
 
             opened: false,
+            closed_by_outside: false,
         }
     }
 }
@@ -42,10 +46,10 @@ impl Render for Dropdown {
 
         div()
             .id(self.id.clone())
+            .relative()
             .min_w(relative(0.1))
             .bg(theme.text_muted)
             .text_center()
-            .on_mouse_down_out(cx.listener(|this, _event, _window, _cx| this.opened = false))
             .child(
                 div()
                     .id(trigger_id)
@@ -53,44 +57,70 @@ impl Render for Dropdown {
                     .border_4()
                     .hover(|style| style.border_color(theme.primary))
                     .on_click(cx.listener(|this, _event, _window, cx| {
-                        this.opened = !this.opened;
-                        cx.notify();
+                        if this.closed_by_outside {
+                            // prevent it opening again after closing, due to on_mouse_down_out
+                            // also firing when clicking on trigger
+                            this.closed_by_outside = false;
+                        } else if !this.opened {
+                            this.opened = true;
+                            cx.notify();
+                        }
                     }))
                     .cursor_pointer()
                     .child(current_value.clone() + " ▼"),
             )
             .when(self.opened, |el| {
-                el.children(
-                    self.options
-                        .iter()
-                        .enumerate()
-                        .filter_map(|(idx, opt)| -> Option<Stateful<Div>> {
-                            if opt == &current_value {
-                                None
-                            } else {
-                                let value = opt.clone();
-                                let id = format!("{}-opt-{}", self.id, idx);
-                                let state_ent = self.app_state.clone();
-                                let set_fn = self.set;
-
-                                Some(
-                                    div()
-                                        .id(id)
-                                        .cursor_pointer()
-                                        .hover(|style| style.bg(theme.primary))
-                                        .on_click(cx.listener(move |this, _event, _window, cx| {
-                                            state_ent.update(cx, |state, cx| {
-                                                set_fn(state, value.clone());
-                                                this.opened = false;
-                                                cx.notify();
-                                            });
-                                        }))
-                                        .child(opt.clone()),
-                                )
+                el.child(deferred(
+                    div()
+                        .on_mouse_down_out(cx.listener(|this, _event, _window, cx| {
+                            if this.opened {
+                                this.opened = false;
+                                this.closed_by_outside = true;
+                                cx.notify();
                             }
-                        })
-                        .collect::<Vec<_>>(),
-                )
+                        }))
+                        .absolute()
+                        .right_0()
+                        .top_full()
+                        .min_w_full()
+                        .occlude()
+                        .bg(theme.text_muted)
+                        .children(
+                            self.options
+                                .iter()
+                                .enumerate()
+                                .filter_map(|(idx, opt)| -> Option<Stateful<Div>> {
+                                    if opt == &current_value {
+                                        None
+                                    } else {
+                                        let value = opt.clone();
+                                        let id = format!("{}-opt-{}", self.id, idx);
+                                        let state_ent = self.app_state.clone();
+                                        let set_fn = self.set;
+
+                                        Some(
+                                            div()
+                                                .id(id)
+                                                .pl_2()
+                                                .cursor_pointer()
+                                                .hover(|style| style.bg(theme.primary))
+                                                .on_click(cx.listener(
+                                                    move |this, _event, _window, cx| {
+                                                        state_ent.update(cx, |state, cx| {
+                                                            set_fn(state, value.clone());
+                                                            this.opened = false;
+                                                            cx.notify();
+                                                        });
+                                                    },
+                                                ))
+                                                .whitespace_nowrap()
+                                                .child(opt.clone()),
+                                        )
+                                    }
+                                })
+                                .collect::<Vec<_>>(),
+                        ),
+                ))
             })
     }
 }
