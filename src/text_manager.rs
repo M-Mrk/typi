@@ -97,9 +97,11 @@ impl TextManager {
             .trim()
             .to_string();
 
-        let end_pos =
-            TextManager::find_nth_space_pos(&left_trimmed_window, self.words_in_window - 1)
-                .unwrap();
+        let end_pos = TextManager::find_nth_space_pos(
+            &left_trimmed_window,
+            self.words_in_window.saturating_sub(1),
+        )
+        .unwrap();
         let text_window = left_trimmed_window.split_at(end_pos).0.trim().to_string();
 
         Text::new(text_window, self.words_per_row)

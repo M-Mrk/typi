@@ -97,7 +97,7 @@ impl Text {
 
         let mut row: String = String::new();
         for word in text_window.split(" ") {
-            if row.split(" ").count() - 1 >= wanted_words_per_row {
+            if row.split(" ").count() > wanted_words_per_row {
                 rows.push(row);
                 row = String::new();
             }
@@ -235,7 +235,7 @@ impl Text {
     }
 
     fn get_row_data(&self, pos: usize, row_type: RowType) -> RowData {
-        let mut chars: Vec<char> = if row_type != RowType::Empty {
+        let mut chars: Vec<char> = if row_type != RowType::Empty && self.rows.len() > pos {
             self.rows[pos].chars().collect()
         } else {
             Vec::new()
@@ -275,8 +275,6 @@ impl Text {
     }
 
     pub fn get_rows(&self) -> [RowData; 3] {
-        // TODO: add checks for short text, which are shorter than 3 rows
-
         if self.row_pos == 0 {
             // Put focused row at top when starting
             [
@@ -295,7 +293,7 @@ impl Text {
             // Finished and at end
             let last_pos = self.rows.len() - 1;
             [
-                self.get_row_data(last_pos - 1, RowType::Past),
+                self.get_row_data(last_pos.saturating_sub(1), RowType::Past),
                 self.get_row_data(last_pos, RowType::Past),
                 self.get_row_data(0, RowType::Empty),
             ]
