@@ -1,6 +1,6 @@
 use gpui::{
-    Animation, AnimationExt, Entity, FocusHandle, FontWeight, KeyDownEvent, Render, div,
-    prelude::*, relative,
+    Animation, AnimationExt, Entity, FocusHandle, FontWeight, KeyDownEvent, Render, SharedString,
+    div, prelude::*, relative,
 };
 
 use crate::state::AppState;
@@ -10,6 +10,8 @@ pub struct EndScreen {
     app_state: Entity<AppState>,
     stats: TextStats,
     focus_handle: FocusHandle,
+
+    pub closing: bool,
 }
 
 impl EndScreen {
@@ -18,6 +20,8 @@ impl EndScreen {
             app_state,
             stats,
             focus_handle,
+
+            closing: false,
         }
     }
 }
@@ -26,7 +30,14 @@ impl Render for EndScreen {
     fn render(&mut self, window: &mut gpui::Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.app_state.read(cx);
         let theme = state.theme.clone();
-        let ani_dur = state.get_short_anim_dur();
+        let closing = self.closing;
+
+        let anim_dur = state.get_short_anim_dur();
+        let anim_id = if closing {
+            SharedString::from("endscreen-close")
+        } else {
+            SharedString::from("endscreen-appear")
+        };
 
         let window_width = window.viewport_size().width;
         const RELATIVE_SIZE: f32 = 0.7;
@@ -131,13 +142,11 @@ impl Render for EndScreen {
                             .child("[Enter]"),
                     ),
             )
-            .with_animation(
-                "endscreen-appear",
-                Animation::new(ani_dur),
-                move |el, delta| {
-                    let d_scale = delta.max(0.75) * RELATIVE_SIZE;
-                    el.opacity(delta).w(relative(d_scale)).h(relative(d_scale))
-                },
-            )
+            .with_animation(anim_id, Animation::new(anim_dur), move |el, delta| {
+                let t = if closing { 1.0 - delta } else { delta };
+                let t_scale = t.max(0.75) * RELATIVE_SIZE;
+
+                el.opacity(t).w(relative(t_scale)).h(relative(t_scale))
+            })
     }
 }

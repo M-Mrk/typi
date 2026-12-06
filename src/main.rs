@@ -150,13 +150,18 @@ impl Main {
 
 impl Render for Main {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let state = self.app_state.read(cx);
-        let bg = state.theme.background;
-        let text_finished = state.text_state.is_finished();
-        let text_started = state.text_state.is_started();
-        let finished_stats = state.text_state.get_finished_stats();
+        let (bg, text_finished, text_started, finished_stats, row_datas, short_anim_dur) = {
+            let state = self.app_state.read(cx);
+            (
+                state.theme.background,
+                state.text_state.is_finished(),
+                state.text_state.is_started(),
+                state.text_state.get_finished_stats(),
+                state.text_state.get_rows(),
+                state.get_short_anim_dur(),
+            )
+        };
 
-        let row_datas = state.text_state.get_rows();
         let rows: Vec<Entity<Row>> = row_datas
             .into_iter()
             .map(|data| {
@@ -173,7 +178,9 @@ impl Render for Main {
         };
 
         if text_finished {
-            if self.end_screen.is_none() {
+            let needs_new =
+                self.end_screen.is_none() || self.end_screen.clone().unwrap().read(cx).closing;
+            if needs_new {
                 self.end_screen = Some(cx.new(|cx| {
                     EndScreen::new(
                         self.app_state.clone(),
@@ -182,8 +189,22 @@ impl Render for Main {
                     )
                 }));
             }
-        } else {
-            self.end_screen = None;
+        } else if let Some(end_screen) = self.end_screen.clone()
+            && !end_screen.read(cx).closing
+        {
+            end_screen.update(cx, |state, cx| {
+                state.closing = true;
+                cx.notify();
+            });
+
+            cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(short_anim_dur).await;
+                this.update(cx, |state, cx| {
+                    state.end_screen = None;
+                    cx.notify();
+                })
+            })
+            .detach();
         }
 
         if text_started {
