@@ -64,7 +64,11 @@ impl Render for EndScreen {
                     .text_right()
                     .child(format!("{:.2}s", self.stats.time_duration.as_secs_f32()))
                     .child(format!("{} words", self.stats.num_words))
-                    .child(format!("{} chars", self.stats.num_chars)),
+                    .child(format!("{} chars", self.stats.num_chars))
+                    .child(format!(
+                        "{:.2}% accuracy",
+                        self.stats.get_accuracy() * 100.0
+                    )),
             )
             .child(
                 div()

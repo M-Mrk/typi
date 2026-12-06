@@ -47,6 +47,10 @@ impl TextStats {
         let num_words = self.num_chars / 5;
         num_words as f32 / ((self.time_duration.as_secs_f32()) / 60.0)
     }
+
+    pub fn get_accuracy(&self) -> f32 {
+        1.0 - (self.total_errors as f32 / self.num_chars as f32)
+    }
 }
 
 #[derive(Clone)]
