@@ -1,6 +1,6 @@
 use gpui::{
-    Animation, AnimationExt, Entity, FocusHandle, FontWeight, KeyDownEvent, Render, Transform,
-    Transformation, div, ease_in_out, prelude::*, relative,
+    Animation, AnimationExt, Entity, FocusHandle, FontWeight, KeyDownEvent, Render, div,
+    prelude::*, relative,
 };
 
 use crate::state::AppState;

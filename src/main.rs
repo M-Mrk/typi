@@ -1,3 +1,5 @@
+#![windows_subsystem = "windows"]
+
 use gpui::{
     App, Context, Entity, FocusHandle, KeyDownEvent, ParentElement, Render, SharedString, Size,
     TitlebarOptions, Window, WindowOptions, div, hsla, prelude::*, px, rgb,
@@ -290,6 +292,13 @@ impl Render for Root {
 }
 
 fn main() {
+    #[cfg(windows)]
+    unsafe {
+        // Allow windows cmd/powershell to read stdout and stderr
+        use windows_sys::Win32::System::Console::{ATTACH_PARENT_PROCESS, AttachConsole};
+        let _ = AttachConsole(ATTACH_PARENT_PROCESS);
+    }
+
     let embedded_themes = vec![
         EmbeddedTheme::new(
             "Default",

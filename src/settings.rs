@@ -1,5 +1,3 @@
-use std::time::Duration;
-
 use gpui::{
     Animation, AnimationExt, Div, Entity, FocusHandle, KeyDownEvent, Render, SharedString, Window,
     div, ease_out_quint, prelude::*,
