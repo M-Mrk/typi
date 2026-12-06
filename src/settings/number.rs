@@ -9,6 +9,8 @@ pub struct Number {
     app_state: Entity<AppState>,
     get: fn(&AppState) -> u32,
     set: fn(&mut AppState, u32),
+    max_val: u32,
+    min_val: u32,
     focus_handle: FocusHandle,
 }
 
@@ -18,6 +20,8 @@ impl Number {
         app_state: Entity<AppState>,
         get: fn(&AppState) -> u32,
         set: fn(&mut AppState, u32),
+        max_val: u32,
+        min_val: u32,
         cx: &mut Context<Self>,
     ) -> Self {
         Self {
@@ -25,6 +29,8 @@ impl Number {
             app_state,
             get,
             set,
+            max_val,
+            min_val,
             focus_handle: cx.focus_handle(),
         }
     }
@@ -60,7 +66,7 @@ impl Render for Number {
                 let (get, set) = (this.get, this.set);
                 this.app_state.update(cx, |state, cx| {
                     let new = Number::apply_digit_key_down(get(state), &event.keystroke.key)
-                        .clamp(0, 100);
+                        .clamp(this.min_val, this.max_val);
                     set(state, new);
                     cx.notify();
                 })

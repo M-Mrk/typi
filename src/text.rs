@@ -92,12 +92,12 @@ pub struct Text {
 }
 
 impl Text {
-    pub fn new(text_window: String, wanted_chars_per_row: usize) -> Self {
+    pub fn new(text_window: String, wanted_words_per_row: usize) -> Self {
         let mut rows = Vec::new();
 
         let mut row: String = String::new();
         for word in text_window.split(" ") {
-            if row.len() + word.len() > wanted_chars_per_row {
+            if row.split(" ").count() - 1 >= wanted_words_per_row {
                 rows.push(row);
                 row = String::new();
             }

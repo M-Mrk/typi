@@ -42,7 +42,7 @@ pub struct Settings {
     focus_handle: FocusHandle,
 
     text_dropdown: Entity<Dropdown>,
-    chars_per_row_input: Entity<Number>,
+    words_per_row_input: Entity<Number>,
     words_in_window_input: Entity<Number>,
 
     theme_dropdown: Entity<Dropdown>,
@@ -64,15 +64,17 @@ impl Settings {
                 |s, v| s.select_text(v),
             )
         });
-        let chars_per_row_input = cx.new(|cx| {
+        let words_per_row_input = cx.new(|cx| {
             Number::new(
-                "chars-number",
+                "words-row-number",
                 app_state.clone(),
-                |s| s.text_manager.chars_per_row as u32,
+                |s| s.text_manager.words_per_row as u32,
                 |s, v| {
-                    s.text_manager.chars_per_row = v as usize;
+                    s.text_manager.words_per_row = v as usize;
                     s.restart();
                 },
+                5,
+                0,
                 cx,
             )
         });
@@ -85,6 +87,8 @@ impl Settings {
                     s.text_manager.words_in_window = v as usize;
                     s.restart();
                 },
+                100,
+                0,
                 cx,
             )
         });
@@ -112,7 +116,7 @@ impl Settings {
             focus_handle: cx.focus_handle(),
 
             text_dropdown,
-            chars_per_row_input,
+            words_per_row_input,
             words_in_window_input,
 
             theme_dropdown,
@@ -167,7 +171,7 @@ impl Render for Settings {
             // Text
             .child(section(&theme, "Text"))
             .child(settings_entry(&theme, "Text").child(self.text_dropdown.clone()))
-            .child(settings_entry(&theme, "Chars per row").child(self.chars_per_row_input.clone()))
+            .child(settings_entry(&theme, "Words per row").child(self.words_per_row_input.clone()))
             .child(
                 settings_entry(&theme, "Number of words").child(self.words_in_window_input.clone()),
             )

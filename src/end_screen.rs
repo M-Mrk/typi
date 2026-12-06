@@ -135,7 +135,6 @@ impl Render for EndScreen {
                 "endscreen-appear",
                 Animation::new(ani_dur),
                 move |el, delta| {
-                    dbg!(delta);
                     let d_scale = delta.max(0.75) * RELATIVE_SIZE;
                     el.opacity(delta).w(relative(d_scale)).h(relative(d_scale))
                 },

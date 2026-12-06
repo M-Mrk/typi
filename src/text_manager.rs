@@ -41,7 +41,7 @@ pub struct TextManager {
     embedded_texts: Vec<EmbeddedText>,
     selected_text: usize,
 
-    pub chars_per_row: usize,
+    pub words_per_row: usize,
     pub words_in_window: usize,
 }
 
@@ -54,7 +54,7 @@ impl TextManager {
         Self {
             embedded_texts,
             selected_text: 0,
-            chars_per_row: 30,
+            words_per_row: 4,
             words_in_window: 25,
         }
     }
@@ -84,7 +84,7 @@ impl TextManager {
         let full_text_window = self.embedded_texts[self.selected_text].text.clone();
         let num_words = full_text_window.split(' ').count() + 1;
         if num_words < self.words_in_window {
-            return Text::new(full_text_window, self.chars_per_row);
+            return Text::new(full_text_window, self.words_per_row);
         }
 
         let max_offset = num_words - self.words_in_window;
@@ -102,7 +102,7 @@ impl TextManager {
                 .unwrap();
         let text_window = left_trimmed_window.split_at(end_pos).0.trim().to_string();
 
-        Text::new(text_window, self.chars_per_row)
+        Text::new(text_window, self.words_per_row)
     }
 
     pub fn get_text_names(&self) -> Vec<String> {
