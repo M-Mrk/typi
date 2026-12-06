@@ -47,6 +47,8 @@ pub struct Settings {
 
     theme_dropdown: Entity<Dropdown>,
     animations_toggle: Entity<Toggle>,
+
+    pub closing: bool,
 }
 
 impl Settings {
@@ -121,6 +123,8 @@ impl Settings {
 
             theme_dropdown,
             animations_toggle,
+
+            closing: false,
         }
     }
 }
@@ -129,7 +133,13 @@ impl Render for Settings {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.app_state.read(cx);
         let theme = state.theme.clone();
-        let ani_dur = state.get_short_anim_dur();
+        let closing = self.closing;
+        let anim_dur = state.get_short_anim_dur();
+        let anim_id = if closing {
+            "settings-close"
+        } else {
+            "settings-appear"
+        };
 
         let screen_width = window.viewport_size().width;
         let width = screen_width * 0.75;
@@ -149,7 +159,9 @@ impl Render for Settings {
                 })
             }))
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, _window, cx| {
-                if event.keystroke.key == "escape" {
+                if event.keystroke.key == "escape"
+                    || (event.keystroke.key == "," && event.keystroke.modifiers.control)
+                {
                     this.app_state.update(cx, |state, cx| {
                         state.settings_open = false;
                         cx.notify();
@@ -180,10 +192,11 @@ impl Render for Settings {
             .child(settings_entry(&theme, "Theme").child(self.theme_dropdown.clone()))
             .child(settings_entry(&theme, "Animations").child(self.animations_toggle.clone()))
             .with_animation(
-                "settings-slide-in-from-left",
-                Animation::new(ani_dur).with_easing(ease_out_quint()),
+                anim_id,
+                Animation::new(anim_dur).with_easing(ease_out_quint()),
                 move |el, delta| {
-                    let offset = -width * (1.0 - delta);
+                    let t = if closing { 1.0 - delta } else { delta };
+                    let offset = -width * (1.0 - t);
                     el.left(offset)
                 },
             )

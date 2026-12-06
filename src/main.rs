@@ -149,7 +149,7 @@ impl Main {
 }
 
 impl Render for Main {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let (bg, text_finished, text_started, finished_stats, row_datas, short_anim_dur) = {
             let state = self.app_state.read(cx);
             (
@@ -182,11 +182,7 @@ impl Render for Main {
                 self.end_screen.is_none() || self.end_screen.clone().unwrap().read(cx).closing;
             if needs_new {
                 self.end_screen = Some(cx.new(|cx| {
-                    EndScreen::new(
-                        self.app_state.clone(),
-                        finished_stats.unwrap(),
-                        cx.focus_handle(),
-                    )
+                    EndScreen::new(self.app_state.clone(), finished_stats.unwrap(), window, cx)
                 }));
             }
         } else if let Some(end_screen) = self.end_screen.clone()
@@ -197,10 +193,11 @@ impl Render for Main {
                 cx.notify();
             });
 
-            cx.spawn(async move |this, cx| {
+            cx.spawn_in(window, async move |this, cx| {
                 cx.background_executor().timer(short_anim_dur).await;
-                this.update(cx, |state, cx| {
+                this.update_in(cx, |state, window, cx| {
                     state.end_screen = None;
+                    window.focus(&state.focus_handle, cx);
                     cx.notify();
                 })
             })
@@ -291,16 +288,33 @@ impl Root {
 impl Render for Root {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.app_state.read(cx);
+        let short_anim_dur = state.get_short_anim_dur();
         let settings_open = state.settings_open;
 
         let font = state.theme.font.clone();
 
         if settings_open {
-            if self.settings.is_none() {
+            let needs_new =
+                self.settings.is_none() || self.settings.clone().unwrap().read(cx).closing;
+            if needs_new {
                 self.settings = Some(cx.new(|cx| Settings::new(self.app_state.clone(), cx)));
             }
-        } else {
-            self.settings = None;
+        } else if let Some(settings) = self.settings.clone()
+            && !settings.read(cx).closing
+        {
+            settings.update(cx, |state, cx| {
+                state.closing = true;
+                cx.notify();
+            });
+
+            cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(short_anim_dur).await;
+                this.update(cx, |state, cx| {
+                    state.settings = None;
+                    cx.notify();
+                })
+            })
+            .detach();
         }
 
         div()

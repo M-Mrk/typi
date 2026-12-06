@@ -168,12 +168,17 @@ impl Text {
         if self.is_finished() {
             return;
         }
-        self.set_started();
 
         if event.keystroke.key.as_str() == "backspace" {
             let typed_row = &mut self.typed_text[self.row_pos];
             if !typed_row.is_empty() {
                 typed_row.pop();
+
+                if self.row_pos == 0 && typed_row.is_empty() {
+                    // Reset status if backspacing on first character in text
+                    self.state = TextState::Idle;
+                    self.stats_tracker = TextStatsTracker::new();
+                }
             } else if self.row_pos != 0 {
                 // Backspace was hit at the beginning of a row, so go a back a row
                 self.row_pos -= 1;
@@ -182,6 +187,8 @@ impl Text {
                 return;
             }
         } else if let Some(ch) = &event.keystroke.key_char {
+            self.set_started(); // Only start if typing an actual character
+
             // Add typed if it was a simple character
             if self.check_if_error(ch.chars().next().unwrap_or(' ')) {
                 self.stats_tracker.total_errors += 1;

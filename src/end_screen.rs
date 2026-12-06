@@ -1,6 +1,6 @@
 use gpui::{
-    Animation, AnimationExt, Entity, FocusHandle, FontWeight, KeyDownEvent, Render, SharedString,
-    div, prelude::*, relative,
+    Animation, AnimationExt, Entity, FocusHandle, FontWeight, KeyDownEvent, Render, Window, div,
+    prelude::*, relative,
 };
 
 use crate::state::AppState;
@@ -15,7 +15,14 @@ pub struct EndScreen {
 }
 
 impl EndScreen {
-    pub fn new(app_state: Entity<AppState>, stats: TextStats, focus_handle: FocusHandle) -> Self {
+    pub fn new(
+        app_state: Entity<AppState>,
+        stats: TextStats,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let focus_handle = cx.focus_handle();
+        window.focus(&focus_handle, cx);
         Self {
             app_state,
             stats,
@@ -34,9 +41,9 @@ impl Render for EndScreen {
 
         let anim_dur = state.get_short_anim_dur();
         let anim_id = if closing {
-            SharedString::from("endscreen-close")
+            "endscreen-close"
         } else {
-            SharedString::from("endscreen-appear")
+            "endscreen-appear"
         };
 
         let window_width = window.viewport_size().width;
@@ -62,7 +69,6 @@ impl Render for EndScreen {
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, _window, cx| {
                 if event.keystroke.key.as_str() == "enter" {
                     this.app_state.update(cx, |state, cx| {
-                        println!("Restarting text");
                         state.restart();
                         cx.notify();
                     });
@@ -127,7 +133,6 @@ impl Render for EndScreen {
                             .hover(|style| style.bg(theme.primary))
                             .on_click(cx.listener(|this, _event, _window, cx| {
                                 this.app_state.update(cx, |state, cx| {
-                                    println!("Restarting text");
                                     state.restart();
                                     cx.notify();
                                 });
