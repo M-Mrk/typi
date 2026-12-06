@@ -6,6 +6,7 @@ mod dropdown;
 use dropdown::Dropdown;
 
 mod toggle;
+use toggle::Toggle;
 
 mod number;
 use number::Number;
@@ -42,6 +43,7 @@ pub struct Settings {
     words_in_window_input: Entity<Number>,
 
     theme_dropdown: Entity<Dropdown>,
+    animations_toggle: Entity<Toggle>,
 }
 
 impl Settings {
@@ -93,6 +95,14 @@ impl Settings {
                 |s, v| s.select_theme(v),
             )
         });
+        let animations_toggle = cx.new(|_cx| {
+            Toggle::new(
+                "animations-tgl",
+                app_state.clone(),
+                |s| s.animations,
+                |s, v| s.animations = v,
+            )
+        });
 
         Self {
             app_state,
@@ -103,6 +113,7 @@ impl Settings {
             words_in_window_input,
 
             theme_dropdown,
+            animations_toggle,
         }
     }
 }
@@ -149,13 +160,16 @@ impl Render for Settings {
             .gap_4()
             .pl_16()
             .pr_16()
+            // Text
             .child(section(&theme, "Text"))
             .child(settings_entry(&theme, "Text").child(self.text_dropdown.clone()))
             .child(settings_entry(&theme, "Chars per row").child(self.chars_per_row_input.clone()))
             .child(
                 settings_entry(&theme, "Number of words").child(self.words_in_window_input.clone()),
             )
+            // Appearance
             .child(section(&theme, "Appearance"))
             .child(settings_entry(&theme, "Theme").child(self.theme_dropdown.clone()))
+            .child(settings_entry(&theme, "Animations").child(self.animations_toggle.clone()))
     }
 }

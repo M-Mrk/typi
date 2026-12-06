@@ -6,6 +6,8 @@ pub struct AppState {
     pub text_manager: TextManager,
     pub text_state: Text,
     pub settings_open: bool,
+
+    pub animations: bool,
 }
 
 impl AppState {
@@ -18,6 +20,8 @@ impl AppState {
             text_manager,
             settings_open: false,
             text_state,
+
+            animations: true,
         }
     }
 

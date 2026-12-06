@@ -1,4 +1,3 @@
-#![allow(dead_code)] // WARNING: Remove once Toggle gets used in settings
 use gpui::{Entity, Render, SharedString, Window, div, prelude::*, relative};
 
 use crate::state::AppState;
@@ -54,14 +53,14 @@ impl Render for Toggle {
                     .self_flex_start()
                     .h_full()
                     .w(relative(0.5))
-                    .when(!item_state, |this| this.bg(gpui::red())),
+                    .when(!item_state, |this| this.bg(theme.text_error)),
             )
             .child(
                 div()
                     .self_flex_end()
                     .h_full()
                     .w(relative(0.5))
-                    .when(item_state, |this| this.bg(gpui::green())),
+                    .when(item_state, |this| this.bg(theme.primary)),
             )
     }
 }
