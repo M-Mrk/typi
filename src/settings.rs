@@ -178,7 +178,7 @@ impl Render for Settings {
             .child(settings_entry(&theme, "Theme").child(self.theme_dropdown.clone()))
             .child(settings_entry(&theme, "Animations").child(self.animations_toggle.clone()))
             .with_animation(
-                "slide-in-from-left",
+                "settings-slide-in-from-left",
                 Animation::new(ani_dur).with_easing(ease_out_quint()),
                 move |el, delta| {
                     let offset = -width * (1.0 - delta);

@@ -1,4 +1,7 @@
-use gpui::{Entity, FocusHandle, FontWeight, KeyDownEvent, Render, div, prelude::*, relative};
+use gpui::{
+    Animation, AnimationExt, Entity, FocusHandle, FontWeight, KeyDownEvent, Render, Transform,
+    Transformation, div, ease_in_out, prelude::*, relative,
+};
 
 use crate::state::AppState;
 use crate::text::TextStats;
@@ -23,6 +26,8 @@ impl Render for EndScreen {
     fn render(&mut self, window: &mut gpui::Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.app_state.read(cx);
         let theme = state.theme.clone();
+        let ani_dur = state.get_short_anim_dur();
+
         let window_width = window.viewport_size().width;
         const RELATIVE_SIZE: f32 = 0.7;
         let height_ratio = (window.viewport_size().height / window_width).min(1.0);
@@ -125,6 +130,15 @@ impl Render for EndScreen {
                             .text_color(theme.text_muted)
                             .child("[Enter]"),
                     ),
+            )
+            .with_animation(
+                "endscreen-appear",
+                Animation::new(ani_dur),
+                move |el, delta| {
+                    dbg!(delta);
+                    let d_scale = delta.max(0.75) * RELATIVE_SIZE;
+                    el.opacity(delta).w(relative(d_scale)).h(relative(d_scale))
+                },
             )
     }
 }
