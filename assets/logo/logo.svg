@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="512"
+   height="512"
+   viewBox="0 0 512 512"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   sodipodi:docname="drawing.svg"
+   inkscape:export-filename="logo-32.png"
+   inkscape:export-xdpi="6.0038514"
+   inkscape:export-ydpi="6.0038514"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="px"
+     showguides="true"
+     inkscape:zoom="1.3700194"
+     inkscape:cx="221.16475"
+     inkscape:cy="247.0768"
+     inkscape:window-width="2560"
+     inkscape:window-height="1414"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer2"
+     inkscape:export-bgcolor="#ffffff00" />
+  <defs
+     id="defs1">
+    <linearGradient
+       id="swatch19"
+       inkscape:swatch="solid"
+       inkscape:label="cursor">
+      <stop
+         style="stop-color:#3dc7f5;stop-opacity:0.29511952;"
+         offset="0"
+         id="stop19" />
+    </linearGradient>
+    <linearGradient
+       id="swatch18"
+       inkscape:swatch="solid"
+       inkscape:label="text muted">
+      <stop
+         style="stop-color:#9ba4b0;stop-opacity:1;"
+         offset="0"
+         id="stop18" />
+    </linearGradient>
+    <linearGradient
+       id="swatch3"
+       inkscape:swatch="solid"
+       inkscape:label="text">
+      <stop
+         style="stop-color:#f0f3f5;stop-opacity:1;"
+         offset="0"
+         id="stop3" />
+    </linearGradient>
+    <rect
+       x="18.247917"
+       y="13.1385"
+       width="468.60651"
+       height="477.36551"
+       id="rect3" />
+    <rect
+       x="-1.4598334"
+       y="0"
+       width="512.40151"
+       height="510.94167"
+       id="rect2" />
+    <linearGradient
+       id="swatch1"
+       inkscape:swatch="solid"
+       inkscape:label="background">
+      <stop
+         style="stop-color:#14181f;stop-opacity:1;"
+         offset="0"
+         id="stop1" />
+    </linearGradient>
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#swatch1"
+       id="linearGradient1"
+       x1="1.6191029e-07"
+       y1="256.5657"
+       x2="511.67157"
+       y2="256.5657"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#swatch3"
+       id="linearGradient17"
+       gradientUnits="userSpaceOnUse"
+       x1="228.91339"
+       y1="269.46851"
+       x2="275.24954"
+       y2="269.46851" />
+    <rect
+       x="18.247917"
+       y="13.1385"
+       width="468.60651"
+       height="477.36551"
+       id="rect17" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#swatch18"
+       id="linearGradient18"
+       x1="228.91339"
+       y1="269.46851"
+       x2="275.24954"
+       y2="269.46851"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#swatch19"
+       id="linearGradient19"
+       x1="271.52899"
+       y1="259.85033"
+       x2="473.71591"
+       y2="259.85033"
+       gradientUnits="userSpaceOnUse" />
+  </defs>
+  <g
+     inkscape:label="background"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="fill:url(#linearGradient1);fill-opacity:1"
+       id="rect1"
+       width="511.67157"
+       height="511.67157"
+       x="1.6191029e-07"
+       y="0.72991645"
+       ry="77.37117" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     id="layer3"
+     inkscape:label="cursor">
+    <rect
+       style="fill:url(#linearGradient19);fill-opacity:0.15000001;stroke-width:10.2;stroke-dasharray:none"
+       id="rect18"
+       width="202.18692"
+       height="303.64532"
+       x="271.52899"
+       y="108.02767"
+       ry="0" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     id="layer4"
+     inkscape:label="text"
+     style="display:inline">
+    <g
+       inkscape:groupmode="layer"
+       id="layer2"
+       inkscape:label="big t">
+      <text
+         xml:space="preserve"
+         id="text2"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:42.6667px;line-height:12.2;font-family:'JetBrainsMono Nerd Font';-inkscape-font-specification:'JetBrainsMono Nerd Font Bold';text-align:center;writing-mode:lr-tb;direction:ltr;white-space:pre;shape-inside:url(#rect3);display:inline;fill:url(#linearGradient17);fill-opacity:1;stroke-width:10.2;stroke-dasharray:none"
+         x="234.30325"
+         y="0"
+         transform="matrix(9.3224039,0,0,9.3224039,-2094.0052,-2256.0944)"><tspan
+           x="226.95075"
+           y="285.0419"
+           id="tspan1">T  </tspan></text>
+    </g>
+    <g
+       inkscape:groupmode="layer"
+       id="g17"
+       inkscape:label="small t"
+       style="display:inline">
+      <text
+         xml:space="preserve"
+         id="text17"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:42.6667px;line-height:12.2;font-family:'JetBrainsMono Nerd Font';-inkscape-font-specification:'JetBrainsMono Nerd Font Bold';text-align:center;writing-mode:lr-tb;direction:ltr;white-space:pre;shape-inside:url(#rect17);display:inline;fill:url(#linearGradient18);stroke-width:10.2;stroke-dasharray:none"
+         x="234.30325"
+         y="0"
+         transform="matrix(9.3224039,0,0,9.3224039,-2094.0052,-2256.0944)"><tspan
+           x="226.95075"
+           y="285.0419"
+           id="tspan2"> t</tspan></text>
+    </g>
+  </g>
+</svg>
