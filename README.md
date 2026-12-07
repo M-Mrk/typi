@@ -45,6 +45,13 @@ Click restart or press enter to do it again.
 There are also some settings, which can be opened with the settings button
 in the top left corner if you haven't started typing yet.
 
+## Build it yourself
+
+1. Clone this repo
+2. Open it
+3. Make sure you've got cargo and rust installed
+4. Use `cargo run` to run the code!
+
 ## Roadmap
 
 - [ ] Custom Texts
