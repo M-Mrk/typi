@@ -2,6 +2,7 @@
 name = "typi"
 version = "0.1.0"
 edition = "2024"
+build = "build.rs"
 
 [dependencies]
 gpui = { package = "gpui-pre", version = "=0.3.14", default-features = false }
@@ -16,3 +17,4 @@ gpui_platform = { package = "gpui-pre-platform", version = "=0.3.14", default-fe
 [target.'cfg(target_os = "windows")'.dependencies]
 gpui_platform = { package = "gpui-pre-platform", version = "=0.3.14", default-features = false }
 windows-sys = { version = "0.101.0", features = ["Win32_System_Console"] }
+winres = "0.1.12"
