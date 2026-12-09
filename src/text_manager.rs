@@ -19,6 +19,9 @@ fn clean_text(input: &str) -> String {
     for (v, r) in replace_map {
         output = output.replace(v, r);
     }
+
+    // remove consecutive spaces
+    output = output.split_whitespace().collect::<Vec<_>>().join(" ");
     output
 }
 
