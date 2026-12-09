@@ -12,6 +12,9 @@ use theme::{EmbeddedTheme, Theme, ThemeManager};
 mod state;
 use state::AppState;
 
+mod persistence;
+use persistence::PersistanceManager;
+
 mod settings;
 use settings::Settings;
 
@@ -27,7 +30,7 @@ use text::Text;
 mod end_screen;
 use end_screen::EndScreen;
 
-use crate::text_manager::EmbeddedText;
+use crate::{persistence::PersistanceStateData, text_manager::EmbeddedText};
 
 struct SettingsButton {
     app_state: Entity<AppState>,
