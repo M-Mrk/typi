@@ -54,8 +54,8 @@ in the top left corner if you haven't started typing yet.
 
 ## Roadmap
 
+- [x] Save settings
 - [ ] Custom Texts
-- [ ] Save settings
 - [ ] Cursor animations
 
 ## License

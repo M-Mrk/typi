@@ -39,7 +39,7 @@ impl EmbeddedText {
 
 pub struct TextManager {
     embedded_texts: Vec<EmbeddedText>,
-    selected_text: usize,
+    pub selected_text: usize,
 
     pub words_per_row: usize,
     pub words_in_window: usize,

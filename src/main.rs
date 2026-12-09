@@ -4,7 +4,10 @@ use gpui::{
     App, Context, Entity, FocusHandle, KeyDownEvent, ParentElement, Render, SharedString, Size,
     TitlebarOptions, Window, WindowOptions, div, hsla, prelude::*, px, rgb,
 };
-use std::borrow::Cow;
+use std::{
+    borrow::Cow,
+    time::{Duration, Instant},
+};
 
 mod theme;
 use theme::{EmbeddedTheme, Theme, ThemeManager};
@@ -19,7 +22,7 @@ mod settings;
 use settings::Settings;
 
 mod text_manager;
-use text_manager::TextManager;
+use text_manager::{EmbeddedText, TextManager};
 
 mod text_box;
 use text_box::{Row, TextBox};
@@ -29,8 +32,6 @@ use text::Text;
 
 mod end_screen;
 use end_screen::EndScreen;
-
-use crate::{persistence::PersistanceStateData, text_manager::EmbeddedText};
 
 struct SettingsButton {
     app_state: Entity<AppState>,
@@ -269,11 +270,18 @@ struct Root {
     app_state: Entity<AppState>,
     main: Entity<Main>,
     settings: Option<Entity<Settings>>,
+
+    last_save: Instant,
 }
 
 impl Root {
     pub fn new(app_state: Entity<AppState>, cx: &mut Context<Self>) -> Self {
-        cx.observe(&app_state, |_, _, cx| {
+        cx.observe(&app_state, |this, app_state, cx| {
+            if Instant::now() - this.last_save > Duration::from_secs(1) {
+                app_state.update(cx, |state, _cx| {
+                    state.save();
+                })
+            }
             cx.notify();
         })
         .detach();
@@ -284,6 +292,8 @@ impl Root {
             app_state,
             main,
             settings: None,
+
+            last_save: Instant::now(),
         }
     }
 }
@@ -399,6 +409,9 @@ fn main() {
 
     gpui_platform::application().run(|cx: &mut App| {
         let app_state = cx.new(|_cx| AppState::new(theme_manager, text_manager));
+        app_state.update(cx, |state, _cx| {
+            state.load();
+        });
 
         cx.text_system()
             .add_fonts(vec![Cow::Borrowed(

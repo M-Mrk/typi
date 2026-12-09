@@ -52,7 +52,7 @@ impl EmbeddedTheme {
 
 pub struct ThemeManager {
     embedded_themes: Vec<EmbeddedTheme>,
-    selected_theme: usize,
+    pub selected_theme: usize,
 }
 
 impl ThemeManager {

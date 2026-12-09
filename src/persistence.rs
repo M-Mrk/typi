@@ -5,7 +5,15 @@ use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Debug)]
-pub struct PersistanceStateData {}
+pub struct PersistanceStateData {
+    pub selected_theme: usize,
+
+    pub selected_text: usize,
+    pub words_per_row: usize,
+    pub words_in_window: usize,
+
+    pub animations: bool,
+}
 
 pub struct PersistanceManager {
     local: bool,

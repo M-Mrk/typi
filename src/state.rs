@@ -1,4 +1,3 @@
-use anyhow::Result;
 use std::time::Duration;
 
 use crate::{
@@ -19,7 +18,15 @@ pub struct AppState {
 
 impl From<&AppState> for PersistanceStateData {
     fn from(value: &AppState) -> Self {
-        Self {}
+        Self {
+            selected_theme: value.theme_manager.selected_theme,
+
+            selected_text: value.text_manager.selected_text,
+            words_per_row: value.text_manager.words_per_row,
+            words_in_window: value.text_manager.words_in_window,
+
+            animations: value.animations,
+        }
     }
 }
 
@@ -65,22 +72,29 @@ impl AppState {
         self.text_state = self.text_manager.get_text();
     }
 
-    fn save_self(&self) {
+    pub fn save(&self) {
         if let Err(e) = self.peristance_manager.save(self) {
             eprintln!("Failed to safe settings, due to: {}", e);
         }
     }
 
-    fn load_self(&mut self) {
-        let data: Option<PersistanceStateData> = self
-            .peristance_manager
-            .load()
-            .map_err(|e| -> Result<Option<PersistanceStateData>> {
-                eprintln!("Failed to load settings from file, due to: {}", e);
-                Ok(None)
-            })
-            .unwrap();
+    pub fn load(&mut self) {
+        let data = self.peristance_manager.load().unwrap_or_else(|e| {
+            eprintln!("Failed to load settings from file, due to: {}", e);
+            None
+        });
 
-        // Update self based on data here:
+        if let Some(d) = data {
+            self.theme_manager.selected_theme = d.selected_theme;
+
+            self.text_manager.selected_text = d.selected_text;
+            self.text_manager.words_per_row = d.words_per_row;
+            self.text_manager.words_in_window = d.words_in_window;
+
+            self.animations = d.animations;
+        }
+
+        self.text_state = self.text_manager.get_text();
+        self.theme = self.theme_manager.get_theme();
     }
 }
