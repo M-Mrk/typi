@@ -97,17 +97,9 @@ impl Render for TextBox {
         let font = state.theme.text_font.clone();
 
         let screen_width = window.viewport_size().width;
-        let mut font_size = screen_width * 0.05;
-
-        // Clamp font size:
-        // built-in clamp doesn't work, due to min and max being switched
         let min_size = px(24.0);
         let max_size = px(64.0);
-        if font_size < min_size {
-            font_size = min_size;
-        } else if font_size > max_size {
-            font_size = max_size;
-        }
+        let font_size = (screen_width * 0.05).clamp(min_size, max_size);
 
         div()
             .font(font)
