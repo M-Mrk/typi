@@ -25,7 +25,7 @@ mod text_manager;
 use text_manager::{EmbeddedText, TextManager};
 
 mod text_box;
-use text_box::{Row, TextBox};
+use text_box::TextBox;
 
 mod text;
 use text::Text;
@@ -138,16 +138,22 @@ struct Main {
     end_screen: Option<Entity<EndScreen>>,
     restart_button: Option<Entity<RestartButton>>,
     settings_button: Option<Entity<SettingsButton>>,
+
+    text_box: Entity<TextBox>,
 }
 
 impl Main {
     pub fn new(app_state: Entity<AppState>, cx: &mut Context<Self>) -> Self {
+        let rows = app_state.read(cx).text_state.get_rows();
+        let text_box = cx.new(|cx| TextBox::new(app_state.clone(), rows, cx));
         Self {
             app_state,
             focus_handle: cx.focus_handle(),
             end_screen: None,
             restart_button: None,
             settings_button: None,
+
+            text_box,
         }
     }
 }
@@ -166,20 +172,9 @@ impl Render for Main {
             )
         };
 
-        let rows: Vec<Entity<Row>> = row_datas
-            .into_iter()
-            .map(|data| {
-                cx.new(|_cx| Row {
-                    app_state: self.app_state.clone(),
-                    data,
-                })
-            })
-            .collect();
-
-        let container = TextBox {
-            app_state: self.app_state.clone(),
-            rows,
-        };
+        self.text_box.update(cx, |state, cx| {
+            state.update_rows(row_datas, cx);
+        });
 
         if text_finished {
             let needs_new =
@@ -259,7 +254,7 @@ impl Render for Main {
                     });
                 }
             }))
-            .child(cx.new(|_cx| container))
+            .child(self.text_box.clone())
             .children(self.restart_button.clone())
             .children(self.settings_button.clone())
             .children(self.end_screen.clone())

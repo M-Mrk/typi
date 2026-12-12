@@ -3,8 +3,14 @@ use gpui::{Context, Entity, Render, StyledText, TextRun, Window, div, prelude::*
 use crate::{state::AppState, text::RowData};
 
 pub struct Row {
-    pub app_state: Entity<AppState>,
-    pub data: RowData,
+    app_state: Entity<AppState>,
+    data: RowData,
+}
+
+impl Row {
+    pub fn new(app_state: Entity<AppState>, data: RowData) -> Self {
+        Self { app_state, data }
+    }
 }
 
 impl Render for Row {
@@ -61,8 +67,28 @@ impl Render for Row {
 }
 
 pub struct TextBox {
-    pub app_state: Entity<AppState>,
-    pub rows: Vec<Entity<Row>>,
+    app_state: Entity<AppState>,
+    rows: Vec<Entity<Row>>,
+}
+
+impl TextBox {
+    fn generate_rows(&self, rows: [RowData; 3], cx: &mut Context<Self>) -> Vec<Entity<Row>> {
+        rows.into_iter()
+            .map(|data| cx.new(|_cx| Row::new(self.app_state.clone(), data)))
+            .collect()
+    }
+
+    pub fn new(app_state: Entity<AppState>, rows: [RowData; 3], cx: &mut Context<Self>) -> Self {
+        let rows = rows
+            .into_iter()
+            .map(|data| cx.new(|_cx| Row::new(app_state.clone(), data)))
+            .collect();
+        Self { app_state, rows }
+    }
+
+    pub fn update_rows(&mut self, rows: [RowData; 3], cx: &mut Context<Self>) {
+        self.rows = self.generate_rows(rows, cx);
+    }
 }
 
 impl Render for TextBox {
