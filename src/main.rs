@@ -13,7 +13,7 @@ mod state;
 use state::AppState;
 
 mod persistence;
-use persistence::PersistanceManager;
+use persistence::PersistenceManager;
 
 mod settings_bar;
 use settings_bar::SettingsBar;

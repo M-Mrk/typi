@@ -3,12 +3,12 @@
 use std::time::Duration;
 
 use crate::{
-    PersistanceManager, Text, Theme, persistence::PersistanceStateData, text_manager::TextManager,
+    PersistenceManager, Text, Theme, persistence::PersistenceStateData, text_manager::TextManager,
     theme::ThemeManager,
 };
 
 pub struct AppState {
-    peristance_manager: PersistanceManager,
+    peristance_manager: PersistenceManager,
     pub theme_manager: ThemeManager,
     pub theme: Theme,
     pub text_manager: TextManager,
@@ -19,7 +19,7 @@ pub struct AppState {
     pub animations: bool,
 }
 
-impl From<&AppState> for PersistanceStateData {
+impl From<&AppState> for PersistenceStateData {
     fn from(value: &AppState) -> Self {
         Self {
             selected_theme: value.theme_manager.selected_theme,
@@ -40,7 +40,7 @@ impl AppState {
         let theme = theme_manager.get_theme();
         Self {
             // save settings right next to binary when as debug
-            peristance_manager: PersistanceManager::new(IS_DEBUG_BUILD),
+            peristance_manager: PersistenceManager::new(IS_DEBUG_BUILD),
             theme_manager,
             theme,
             text_manager,
@@ -82,28 +82,15 @@ impl AppState {
     /// Save settings to disk
     pub fn save(&self) {
         if let Err(e) = self.peristance_manager.save(self) {
-            eprintln!("Failed to safe settings, due to: {}", e);
+            eprintln!("Failed to save settings to disk, due to: {}", e);
         }
     }
 
     /// Load settings from disk
     pub fn load(&mut self) {
-        let data = self.peristance_manager.load().unwrap_or_else(|e| {
-            eprintln!("Failed to load settings from file, due to: {}", e);
-            None
-        });
-
-        if let Some(d) = data {
-            self.theme_manager.selected_theme = d.selected_theme;
-
-            self.text_manager.selected_text = d.selected_text;
-            self.text_manager.words_per_row = d.words_per_row;
-            self.text_manager.words_in_window = d.words_in_window;
-
-            self.animations = d.animations;
+        let persistence_manager = self.peristance_manager.clone();
+        if let Err(e) = persistence_manager.load(self) {
+            eprintln!("Failed to load settings from disk, due to: {}", e)
         }
-
-        self.text_state = self.text_manager.get_text();
-        self.theme = self.theme_manager.get_theme();
     }
 }
