@@ -1,6 +1,7 @@
 use gpui::KeyDownEvent;
 use std::time::Instant;
 
+#[derive(Clone)]
 pub struct RowData {
     pub chars: Vec<char>,
     pub cursor_pos: Option<usize>,
