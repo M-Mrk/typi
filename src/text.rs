@@ -1,6 +1,9 @@
+//! Contains all the runtime data for an attempt
+
 use gpui::KeyDownEvent;
 use std::time::Instant;
 
+#[derive(Clone)]
 pub struct RowData {
     pub chars: Vec<char>,
     pub cursor_pos: Option<usize>,
@@ -94,10 +97,15 @@ pub struct Text {
 impl Text {
     pub fn new(text_window: String, wanted_words_per_row: usize) -> Self {
         let mut rows = Vec::new();
+        const TYPICAL_CHARS_PER_WORD: usize = 5;
 
         let mut row: String = String::new();
         for word in text_window.split(" ") {
-            if row.split(" ").count() > wanted_words_per_row {
+            let words_in_row = row.split_whitespace();
+            let chars_in_row = words_in_row.clone().map(|word| word.len()).sum::<usize>();
+            if words_in_row.count() >= wanted_words_per_row
+                || chars_in_row / TYPICAL_CHARS_PER_WORD >= wanted_words_per_row
+            {
                 rows.push(row);
                 row = String::new();
             }

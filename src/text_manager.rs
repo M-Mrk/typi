@@ -1,3 +1,4 @@
+//! responsible for creating Texts
 //TODO: make it able to read txts from an external path
 
 use crate::text::Text;
@@ -21,7 +22,7 @@ fn clean_text(input: &str) -> String {
     }
 
     // remove consecutive spaces
-    output = output.split_whitespace().collect::<Vec<_>>().join(" ");
+    output = output.split_whitespace().collect::<Vec<_>>().join(" "); // remove
     output
 }
 

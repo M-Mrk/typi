@@ -1,11 +1,15 @@
+//! responisble for saving all the user setting to disk
+
 use anyhow::{Context, Ok, Result};
 use std::{fs, path::PathBuf};
 
 use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
 
+use crate::state::AppState;
+
 #[derive(Serialize, Deserialize, Debug)]
-pub struct PersistanceStateData {
+pub struct PersistenceStateData {
     pub selected_theme: usize,
 
     pub selected_text: usize,
@@ -15,11 +19,12 @@ pub struct PersistanceStateData {
     pub animations: bool,
 }
 
-pub struct PersistanceManager {
+#[derive(Clone)]
+pub struct PersistenceManager {
     local: bool,
 }
 
-impl PersistanceManager {
+impl PersistenceManager {
     pub fn new(local: bool) -> Self {
         Self { local }
     }
@@ -47,7 +52,7 @@ impl PersistanceManager {
         Ok(path)
     }
 
-    pub fn save(&self, data: impl Into<PersistanceStateData>) -> Result<()> {
+    pub fn save(&self, data: impl Into<PersistenceStateData>) -> Result<()> {
         let pers_data = data.into();
         let pers_toml =
             toml::to_string_pretty(&pers_data).context("failed to serialize data to toml")?;
@@ -57,7 +62,7 @@ impl PersistanceManager {
         Ok(())
     }
 
-    pub fn load(&self) -> Result<Option<PersistanceStateData>> {
+    fn get_data_from_disk(&self) -> Result<Option<PersistenceStateData>> {
         let path = self.get_path()?;
 
         if !path.exists() {
@@ -65,8 +70,27 @@ impl PersistanceManager {
         }
 
         let raw_data = fs::read_to_string(path).context("failed to read saved data")?;
-        let data: PersistanceStateData =
+        let data: PersistenceStateData =
             toml::from_str(&raw_data).context("failed to parse saved toml to object")?;
         Ok(Some(data))
+    }
+
+    pub fn load(&self, app_state: &mut AppState) -> Result<()> {
+        let data = self.get_data_from_disk()?;
+
+        if let Some(d) = data {
+            app_state.theme_manager.selected_theme = d.selected_theme;
+
+            app_state.text_manager.selected_text = d.selected_text;
+            app_state.text_manager.words_per_row = d.words_per_row;
+            app_state.text_manager.words_in_window = d.words_in_window;
+
+            app_state.animations = d.animations;
+        }
+
+        app_state.text_state = app_state.text_manager.get_text();
+        app_state.theme = app_state.theme_manager.get_theme();
+
+        Ok(())
     }
 }
