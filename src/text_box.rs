@@ -1,3 +1,5 @@
+//! UI for displaying the text the user has to type
+
 use std::time::Instant;
 
 use gpui::{

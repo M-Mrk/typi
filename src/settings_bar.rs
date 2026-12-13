@@ -1,3 +1,5 @@
+//! UI for the settings menu
+
 use gpui::{
     Animation, AnimationExt, Div, Entity, FocusHandle, KeyDownEvent, Render, SharedString, Window,
     div, ease_out_quint, prelude::*,
@@ -37,7 +39,7 @@ fn settings_entry(theme: &Theme, label: impl Into<SharedString>) -> Div {
         .child(div().text_left().min_w_0().truncate().child(label.into()))
 }
 
-pub struct Settings {
+pub struct SettingsBar {
     app_state: Entity<AppState>,
     focus_handle: FocusHandle,
 
@@ -51,7 +53,7 @@ pub struct Settings {
     pub closing: bool,
 }
 
-impl Settings {
+impl SettingsBar {
     pub fn new(app_state: Entity<AppState>, cx: &mut Context<Self>) -> Self {
         let state = app_state.read(cx);
         let text_names = state.text_manager.get_text_names();
@@ -129,7 +131,7 @@ impl Settings {
     }
 }
 
-impl Render for Settings {
+impl Render for SettingsBar {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.app_state.read(cx);
         let theme = state.theme.clone();

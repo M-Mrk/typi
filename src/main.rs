@@ -2,15 +2,12 @@
 
 use gpui::{
     App, Context, Entity, FocusHandle, KeyDownEvent, ParentElement, Render, SharedString, Size,
-    TitlebarOptions, Window, WindowOptions, div, hsla, prelude::*, px, rgb,
+    TitlebarOptions, Window, WindowOptions, div, prelude::*, px,
 };
-use std::{
-    borrow::Cow,
-    time::{Duration, Instant},
-};
+use std::time::{Duration, Instant};
 
 mod theme;
-use theme::{EmbeddedTheme, Theme, ThemeManager};
+use theme::{Theme, ThemeManager};
 
 mod state;
 use state::AppState;
@@ -18,23 +15,25 @@ use state::AppState;
 mod persistence;
 use persistence::PersistanceManager;
 
-mod settings;
-use settings::Settings;
+mod settings_bar;
+use settings_bar::SettingsBar;
 
 mod text_manager;
-use text_manager::{EmbeddedText, TextManager};
-
-mod text_box;
-use text_box::TextBox;
+use text_manager::TextManager;
 
 mod text;
 use text::Text;
+
+mod text_box;
+use text_box::TextBox;
 
 mod buttons;
 use buttons::{RestartButton, SettingsButton};
 
 mod end_screen;
 use end_screen::EndScreen;
+
+mod content;
 
 struct Main {
     app_state: Entity<AppState>,
@@ -169,7 +168,7 @@ impl Render for Main {
 struct Root {
     app_state: Entity<AppState>,
     main: Entity<Main>,
-    settings: Option<Entity<Settings>>,
+    settings: Option<Entity<SettingsBar>>,
 
     last_save: Instant,
 }
@@ -210,7 +209,7 @@ impl Render for Root {
             let needs_new =
                 self.settings.is_none() || self.settings.clone().unwrap().read(cx).closing;
             if needs_new {
-                self.settings = Some(cx.new(|cx| Settings::new(self.app_state.clone(), cx)));
+                self.settings = Some(cx.new(|cx| SettingsBar::new(self.app_state.clone(), cx)));
             }
         } else if let Some(settings) = self.settings.clone()
             && !settings.read(cx).closing
@@ -247,65 +246,8 @@ fn main() {
         let _ = AttachConsole(ATTACH_PARENT_PROCESS);
     }
 
-    let embedded_themes = vec![
-        EmbeddedTheme::new(
-            "Default",
-            Theme {
-                ..Default::default()
-            },
-        ),
-        EmbeddedTheme::new(
-            "Light",
-            Theme {
-                background: hsla(0.0833, 0.20, 0.96, 1.0),
-                menu_bgr: hsla(0.0833, 0.15, 0.91, 1.0),
-
-                primary: hsla(0.7444, 0.85, 0.62, 1.0),
-
-                text: hsla(0.6111, 0.25, 0.16, 1.0),
-                text_muted: hsla(0.5972, 0.12, 0.45, 1.0),
-                text_error: hsla(0.0000, 0.75, 0.50, 0.85),
-
-                cursor_highlight: hsla(0.7444, 0.85, 0.50, 0.15),
-
-                ..Default::default()
-            },
-        ),
-        EmbeddedTheme::new(
-            "Gruvbox Dark",
-            Theme {
-                background: rgb(0x282828).into(),
-                menu_bgr: rgb(0x3c3836).into(),
-
-                primary: rgb(0xfe8019).into(),
-
-                text: rgb(0xebdbb2).into(),
-                text_muted: rgb(0xa89984).into(),
-                text_error: rgb(0xfb4934).into(),
-
-                cursor_highlight: rgb(0x504946).into(),
-
-                ..Default::default()
-            },
-        ),
-    ];
-    let theme_manager = ThemeManager::new(embedded_themes);
-
-    let embedded_texts = vec![
-        EmbeddedText::new(
-            include_bytes!("../assets/texts/the-war-of-worlds.txt"),
-            "The War of Worlds",
-        ),
-        EmbeddedText::new(
-            include_bytes!("../assets/texts/lorem-ipsum.txt"),
-            "Lorem Ipsum",
-        ),
-        EmbeddedText::new(
-            include_bytes!("../assets/texts/cheese.txt"),
-            "I want to cheese",
-        ),
-    ];
-    let text_manager = TextManager::new(embedded_texts);
+    let theme_manager = ThemeManager::new(content::get_embedded_themes());
+    let text_manager = TextManager::new(content::get_embedded_texts());
 
     gpui_platform::application().run(|cx: &mut App| {
         let app_state = cx.new(|_cx| AppState::new(theme_manager, text_manager));
@@ -313,23 +255,7 @@ fn main() {
             state.load();
         });
 
-        cx.text_system()
-            .add_fonts(vec![Cow::Borrowed(
-                include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf").as_slice(),
-            )])
-            .expect("Failed to load embedded JetBrainsMono regular font!");
-
-        cx.text_system()
-            .add_fonts(vec![Cow::Borrowed(
-                include_bytes!("../assets/fonts/SpaceMono-Regular.ttf").as_slice(),
-            )])
-            .expect("Failed to load embedded SpaceMono regular font!");
-
-        cx.text_system()
-            .add_fonts(vec![Cow::Borrowed(
-                include_bytes!("../assets/fonts/SpaceMono-Bold.ttf").as_slice(),
-            )])
-            .expect("Failed to load embedded SpaceMono bold font!");
+        content::load_embedded_fonts(cx);
 
         let window_opt = WindowOptions {
             window_min_size: Some(Size::new(px(535.0), px(355.0))),

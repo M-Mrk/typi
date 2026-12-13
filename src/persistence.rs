@@ -1,3 +1,5 @@
+//! responisble for saving all the user setting to disk
+
 use anyhow::{Context, Ok, Result};
 use std::{fs, path::PathBuf};
 

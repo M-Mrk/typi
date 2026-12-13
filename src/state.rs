@@ -1,3 +1,5 @@
+//! responsible for all values, which are accessed across the app
+
 use std::time::Duration;
 
 use crate::{
@@ -11,6 +13,7 @@ pub struct AppState {
     pub theme: Theme,
     pub text_manager: TextManager,
     pub text_state: Text,
+
     pub settings_open: bool,
 
     pub animations: bool,
@@ -36,6 +39,7 @@ impl AppState {
         let text_state = text_manager.get_text();
         let theme = theme_manager.get_theme();
         Self {
+            // save settings right next to binary when as debug
             peristance_manager: PersistanceManager::new(IS_DEBUG_BUILD),
             theme_manager,
             theme,
@@ -47,6 +51,8 @@ impl AppState {
         }
     }
 
+    /// Returns the duration to be used for short animations or a ZERO duration if animations are
+    /// disabled
     pub fn get_short_anim_dur(&self) -> Duration {
         if self.animations {
             Duration::from_millis(200)
@@ -67,17 +73,20 @@ impl AppState {
         }
     }
 
+    /// Restart the text
     pub fn restart(&mut self) {
         println!("Restarting text!");
         self.text_state = self.text_manager.get_text();
     }
 
+    /// Save settings to disk
     pub fn save(&self) {
         if let Err(e) = self.peristance_manager.save(self) {
             eprintln!("Failed to safe settings, due to: {}", e);
         }
     }
 
+    /// Load settings from disk
     pub fn load(&mut self) {
         let data = self.peristance_manager.load().unwrap_or_else(|e| {
             eprintln!("Failed to load settings from file, due to: {}", e);

@@ -1,3 +1,5 @@
+//! UI for the end screen
+
 use gpui::{
     Animation, AnimationExt, Entity, FocusHandle, FontWeight, KeyDownEvent, Render, Window, div,
     prelude::*, relative,

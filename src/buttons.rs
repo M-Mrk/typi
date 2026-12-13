@@ -1,4 +1,6 @@
-use gpui::{prelude::*, div, Render, Context, Window, Entity};
+//! UI for the buttons on the main screen
+
+use gpui::{Context, Entity, Render, Window, div, prelude::*};
 
 use crate::state::AppState;
 

@@ -1,3 +1,5 @@
+//! Contains all the runtime data for an attempt
+
 use gpui::KeyDownEvent;
 use std::time::Instant;
 
