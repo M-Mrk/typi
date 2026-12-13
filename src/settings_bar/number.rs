@@ -83,15 +83,16 @@ impl Render for Number {
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, _window, cx| {
                 let (get, set) = (this.get, this.set);
                 this.app_state.update(cx, |state, cx| {
-                    let key = &event.keystroke.key;
+                    let key = event.keystroke.key_char.clone().unwrap_or("*".to_string());
                     if !this.typed_in_focus {
                         if let Ok(v) = key.parse::<u32>() {
                             this.typed_in_focus = true;
                             set(state, v);
                         }
                     } else {
-                        let new = Number::apply_digit_key_down(get(state), key)
+                        let new = Number::apply_digit_key_down(get(state), &key)
                             .clamp(this.min_val, this.max_val);
+
                         set(state, new);
                     }
                     cx.notify();
