@@ -23,6 +23,7 @@ impl Render for Row {
 
         let mut runs: Vec<TextRun> = vec![];
         for (idx, char) in self.data.chars.iter().enumerate() {
+            // show whether future or past text
             let color = match self.data.cursor_pos {
                 None => state.theme.text_muted,
                 Some(pos) => {
@@ -34,7 +35,7 @@ impl Render for Row {
                 }
             };
 
-            // highlight if error at this position
+            // highlight error
             let background_color = if let Some(error_poss) = &self.data.error_positions {
                 if error_poss.contains(&idx) {
                     Some(state.theme.text_error)
@@ -143,29 +144,31 @@ impl Render for Cursor {
 
             // .min(0.1) to not snap when user was idling before
             let delta = now.duration_since(self.last_frame).as_secs_f32().min(0.1);
+            let t = 1.0 - (-delta / TIME_OFFSET_SECONDS).exp();
 
             self.last_frame = now;
 
+            // x movement animation
             let last_x = self.x_pos;
             let diff_x = should_x - last_x;
             if diff_x.abs() > SNAPPING_DISTANCE {
-                let t = 1.0 - (-delta / TIME_OFFSET_SECONDS).exp();
                 self.x_pos += diff_x * t;
                 window.request_animation_frame();
             } else {
                 self.x_pos = should_x;
             }
 
+            // y movement animation
             let last_y = self.y_pos;
             let diff_y = should_y - last_y;
             if diff_y.abs() > SNAPPING_DISTANCE {
-                let t = 1.0 - (-delta / TIME_OFFSET_SECONDS).exp();
                 self.y_pos += diff_y * t;
                 window.request_animation_frame();
             } else {
                 self.y_pos = should_y;
             }
         } else {
+            // no animation
             self.x_pos = should_x;
             self.y_pos = should_y;
         }
@@ -187,6 +190,7 @@ pub struct TextBox {
 }
 
 impl TextBox {
+    /// Create Row entities from RowData
     fn generate_rows(&self, rows: [RowData; 3], cx: &mut Context<Self>) -> Vec<Entity<Row>> {
         rows.into_iter()
             .map(|data| cx.new(|_cx| Row::new(self.app_state.clone(), data)))
@@ -211,6 +215,7 @@ impl TextBox {
         self.rows = self.generate_rows(rows, cx);
     }
 
+    /// Retuns the currently used RowData
     fn get_row_datas(&self, cx: &Context<Self>) -> [RowData; 3] {
         [
             self.rows[0].read(cx).data.clone(),
@@ -232,12 +237,8 @@ impl Render for TextBox {
 
         let row_data = self.get_row_datas(cx);
         let in_first_row = row_data[0].cursor_pos.unwrap_or(0) < row_data[0].chars.len();
-
-        let chars_in = if in_first_row {
-            row_data[0].cursor_pos.unwrap_or(0)
-        } else {
-            row_data[1].cursor_pos.unwrap_or(0)
-        };
+        let focuse_row_idx = if in_first_row { 0 } else { 1 };
+        let chars_in = row_data[focuse_row_idx].cursor_pos.unwrap_or(0);
 
         self.cursor.update(cx, |cur, cx| {
             cur.update(font_size, in_first_row, chars_in, window, cx);
