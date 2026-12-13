@@ -98,6 +98,7 @@ impl Text {
     pub fn new(text_window: String, wanted_words_per_row: usize) -> Self {
         let wanted_words_per_row = wanted_words_per_row.max(1);
         let mut rows = Vec::new();
+
         const TYPICAL_CHARS_PER_WORD: usize = 5;
 
         let mut row: String = String::new();

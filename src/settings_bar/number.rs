@@ -12,6 +12,8 @@ pub struct Number {
     max_val: u32,
     min_val: u32,
     focus_handle: FocusHandle,
+    focused_last_frame: bool,
+    typed_in_focus: bool,
 }
 
 impl Number {
@@ -32,6 +34,8 @@ impl Number {
             max_val,
             min_val,
             focus_handle: cx.focus_handle(),
+            focused_last_frame: false,
+            typed_in_focus: false,
         }
     }
 
@@ -47,33 +51,62 @@ impl Number {
 }
 
 impl Render for Number {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.app_state.read(cx);
         let theme = state.theme.clone();
         let item_state = (self.get)(state);
-        let focus = self.focus_handle.clone();
+        let focus_handle = self.focus_handle.clone();
+
+        let is_focused = window.focused(cx).is_some_and(|f| f == focus_handle);
+        if !self.focused_last_frame && is_focused {
+            self.typed_in_focus = false;
+        }
+        let all_selected = is_focused && !self.typed_in_focus;
+
+        self.focused_last_frame = is_focused;
 
         div()
             .id(self.id.clone())
-            .track_focus(&focus)
+            .track_focus(&focus_handle)
             .cursor_text()
-            .on_click(move |_event, window, cx| {
-                window.focus(&focus, cx);
-            })
+            .on_click(cx.listener(|this, _event, window, cx| {
+                let is_focused = window.focused(cx).is_some_and(|f| f == this.focus_handle);
+                if is_focused {
+                    this.typed_in_focus = false; // Doesn't work :(
+                } else {
+                    window.focus(&this.focus_handle, cx);
+                }
+                cx.notify();
+            }))
             .border_4()
-            .focus(|style| style.border_color(theme.primary))
+            .when(is_focused, |el| el.border_color(theme.primary))
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, _window, cx| {
                 let (get, set) = (this.get, this.set);
                 this.app_state.update(cx, |state, cx| {
-                    let new = Number::apply_digit_key_down(get(state), &event.keystroke.key)
-                        .clamp(this.min_val, this.max_val);
-                    set(state, new);
+                    let key = &event.keystroke.key;
+                    if !this.typed_in_focus {
+                        if let Ok(v) = key.parse::<u32>() {
+                            this.typed_in_focus = true;
+                            set(state, v);
+                        }
+                    } else {
+                        let new = Number::apply_digit_key_down(get(state), key)
+                            .clamp(this.min_val, this.max_val);
+                        set(state, new);
+                    }
                     cx.notify();
                 })
             }))
             .min_w(relative(0.1))
             .bg(theme.text_muted)
             .text_right()
-            .child(div().overflow_hidden().pr_2().child(item_state.to_string()))
+            .child(
+                div().flex().justify_end().overflow_hidden().pr_2().child(
+                    div()
+                        .flex_none()
+                        .when(all_selected, |el| el.bg(theme.cursor_highlight))
+                        .child(item_state.to_string()),
+                ),
+            )
     }
 }
