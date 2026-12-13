@@ -2,9 +2,7 @@
 
 use std::time::Instant;
 
-use gpui::{
-    Context, Entity, Pixels, Render, Size, StyledText, TextRun, Window, div, prelude::*, px,
-};
+use gpui::{Context, Entity, Pixels, Render, StyledText, TextRun, Window, div, prelude::*, px};
 
 use crate::{state::AppState, text::RowData};
 
@@ -71,7 +69,7 @@ struct Cursor {
     y_pos: Pixels,
     in_first_row: bool,
     chars_in: usize,
-    char_size: Size<Pixels>,
+    char_width: Pixels,
 }
 
 impl Cursor {
@@ -83,24 +81,22 @@ impl Cursor {
             y_pos: px(0.0),
             in_first_row: true,
             chars_in: 0,
-            char_size: Size {
-                width: px(0.0),
-                height: px(0.0),
-            },
+            char_width: px(0.0),
         }
     }
 
-    fn calc_char_size(
+    fn calc_char_width(
         &self,
         font_size: Pixels,
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) -> Size<Pixels> {
+    ) -> Pixels {
         let font = self.app_state.read(cx).theme.text_font.clone();
         let text_system = window.text_system();
         let font_id = text_system.resolve_font(&font);
+
         if let Ok(ad) = text_system.advance(font_id, font_size, 'X') {
-            ad
+            ad.width
         } else {
             println!("Failed to get font advance for cursor position!");
             panic!("Failed to get font advance for cursor position!");
@@ -115,7 +111,7 @@ impl Cursor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.char_size = self.calc_char_size(font_size, window, cx);
+        self.char_width = self.calc_char_width(font_size, window, cx);
         self.in_first_row = in_first_row;
         self.chars_in = chars_in;
     }
@@ -132,7 +128,7 @@ impl Render for Cursor {
         const SNAPPING_DISTANCE: Pixels = px(0.5);
         const TIME_OFFSET_SECONDS: f32 = 0.05;
 
-        let should_x = self.chars_in * self.char_size.width;
+        let should_x = self.chars_in * self.char_width;
         let should_y = if self.in_first_row {
             px(0.0)
         } else {
@@ -179,8 +175,8 @@ impl Render for Cursor {
             .absolute()
             .left(self.x_pos)
             .top(self.y_pos)
-            .w(self.char_size.width)
-            .h(self.char_size.height)
+            .w(self.char_width)
+            .h(window.line_height())
             .bg(theme.cursor_highlight)
     }
 }

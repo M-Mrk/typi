@@ -105,7 +105,8 @@ impl TextManager {
             &left_trimmed_window,
             self.words_in_window.saturating_sub(1),
         )
-        .unwrap();
+        .unwrap_or_else(|| &left_trimmed_window.len() - 1);
+
         let text_window = left_trimmed_window.split_at(end_pos).0.trim().to_string();
 
         Text::new(text_window, self.words_per_row)

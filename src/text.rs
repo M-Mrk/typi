@@ -96,7 +96,9 @@ pub struct Text {
 
 impl Text {
     pub fn new(text_window: String, wanted_words_per_row: usize) -> Self {
+        let wanted_words_per_row = wanted_words_per_row.max(1);
         let mut rows = Vec::new();
+
         const TYPICAL_CHARS_PER_WORD: usize = 5;
 
         let mut row: String = String::new();
@@ -168,8 +170,8 @@ impl Text {
 
     fn check_if_error(&self, next: char) -> bool {
         let row: Vec<char> = self.rows[self.row_pos].chars().collect();
-        let correct_ch: char = row[self.cursor_pos];
-        next != correct_ch
+        let correct_ch = row.get(self.cursor_pos).unwrap_or(&'*');
+        next != *correct_ch
     }
 
     pub fn add_keypress(&mut self, event: &KeyDownEvent) {
