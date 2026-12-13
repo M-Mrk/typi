@@ -36,6 +36,8 @@ A native typing benchmark app, with no browser slugishness!
 - Unzip the archive
 - Start it! (It's fully portable)
 
+Note that on windows it takes a bit to start when running for the first time!
+
 ## Usage
 
 When starting the app you'll be given a text to type to measure your typing speed.
@@ -55,8 +57,8 @@ in the top left corner if you haven't started typing yet.
 ## Roadmap
 
 - [x] Save settings
+- [x] Cursor animations
 - [ ] Custom Texts
-- [ ] Cursor animations
 
 ## License
 

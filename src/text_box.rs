@@ -1,8 +1,7 @@
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use gpui::{
-    Animation, AnimationExt, App, Context, Entity, Pixels, Render, Size, StyledText, TextRun,
-    Window, div, prelude::*, px,
+    Context, Entity, Pixels, Render, Size, StyledText, TextRun, Window, div, prelude::*, px,
 };
 
 use crate::{state::AppState, text::RowData};
@@ -35,26 +34,16 @@ impl Render for Row {
                 }
             };
 
-            // highlight if cursor at this position
-            let mut background_color = if let Some(pos) = self.data.cursor_pos {
-                if pos == idx {
-                    None
-                    // Some(state.theme.cursor_highlight)
+            // highlight if error at this position
+            let background_color = if let Some(error_poss) = &self.data.error_positions {
+                if error_poss.contains(&idx) {
+                    Some(state.theme.text_error)
                 } else {
                     None
                 }
             } else {
                 None
             };
-
-            // highlight if error at this position
-            if let Some(error_poss) = &self.data.error_positions {
-                for pos in error_poss {
-                    if *pos == idx {
-                        background_color = Some(state.theme.text_error);
-                    }
-                }
-            }
 
             runs.push(TextRun {
                 len: char.to_string().len(),
@@ -136,25 +125,25 @@ impl Render for Cursor {
             (state.theme.clone(), state.animations)
         };
 
-        let y = if self.in_first_row {
+        // Animation parameters
+        const SNAPPING_DISTANCE: Pixels = px(0.5);
+        const TIME_OFFSET_SECONDS: f32 = 0.05;
+
+        let should_x = self.chars_in * self.char_size.width;
+        let should_y = if self.in_first_row {
             px(0.0)
         } else {
             window.line_height()
         };
-
-        // Animation parameters
-        const SNAPPING_DISTANCE: Pixels = px(0.2);
-        const TIME_OFFSET_SECONDS: f32 = 0.05;
-
-        let should_x = self.chars_in * self.char_size.width;
 
         if animations {
             // Manually implement an animation, due to with_animation not being capable of storing the
             // newly calculated position
             let now = Instant::now();
 
-            // min to not snap when idling before
+            // .min(0.1) to not snap when user was idling before
             let delta = now.duration_since(self.last_frame).as_secs_f32().min(0.1);
+
             self.last_frame = now;
 
             let last_x = self.x_pos;
@@ -166,14 +155,25 @@ impl Render for Cursor {
             } else {
                 self.x_pos = should_x;
             }
+
+            let last_y = self.y_pos;
+            let diff_y = should_y - last_y;
+            if diff_y.abs() > SNAPPING_DISTANCE {
+                let t = 1.0 - (-delta / TIME_OFFSET_SECONDS).exp();
+                self.y_pos += diff_y * t;
+                window.request_animation_frame();
+            } else {
+                self.y_pos = should_y;
+            }
         } else {
             self.x_pos = should_x;
+            self.y_pos = should_y;
         }
 
         div()
             .absolute()
             .left(self.x_pos)
-            .top(y)
+            .top(self.y_pos)
             .w(self.char_size.width)
             .h(self.char_size.height)
             .bg(theme.cursor_highlight)
