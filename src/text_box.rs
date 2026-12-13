@@ -1,5 +1,8 @@
+use std::time::{Duration, Instant};
+
 use gpui::{
-    App, Context, Entity, Pixels, Render, Size, StyledText, TextRun, Window, div, prelude::*, px,
+    Animation, AnimationExt, App, Context, Entity, Pixels, Render, Size, StyledText, TextRun,
+    Window, div, prelude::*, px,
 };
 
 use crate::{state::AppState, text::RowData};
@@ -71,8 +74,9 @@ impl Render for Row {
 
 struct Cursor {
     app_state: Entity<AppState>,
-    x_pos: u32,
-    y_pos: u32,
+    last_frame: Instant,
+    x_pos: Pixels,
+    y_pos: Pixels,
     in_first_row: bool,
     chars_in: usize,
     char_size: Size<Pixels>,
@@ -82,8 +86,9 @@ impl Cursor {
     pub fn new(app_state: Entity<AppState>) -> Self {
         Self {
             app_state,
-            x_pos: 0,
-            y_pos: 0,
+            last_frame: Instant::now(),
+            x_pos: px(0.0),
+            y_pos: px(0.0),
             in_first_row: true,
             chars_in: 0,
             char_size: Size {
@@ -126,7 +131,10 @@ impl Cursor {
 
 impl Render for Cursor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let theme = self.app_state.read(cx).theme.clone();
+        let (theme, animations) = {
+            let state = self.app_state.read(cx);
+            (state.theme.clone(), state.animations)
+        };
 
         let y = if self.in_first_row {
             px(0.0)
@@ -134,11 +142,37 @@ impl Render for Cursor {
             window.line_height()
         };
 
-        let x = self.chars_in * self.char_size.width;
+        // Animation parameters
+        const SNAPPING_DISTANCE: Pixels = px(0.2);
+        const TIME_OFFSET_SECONDS: f32 = 0.05;
+
+        let should_x = self.chars_in * self.char_size.width;
+
+        if animations {
+            // Manually implement an animation, due to with_animation not being capable of storing the
+            // newly calculated position
+            let now = Instant::now();
+
+            // min to not snap when idling before
+            let delta = now.duration_since(self.last_frame).as_secs_f32().min(0.1);
+            self.last_frame = now;
+
+            let last_x = self.x_pos;
+            let diff_x = should_x - last_x;
+            if diff_x.abs() > SNAPPING_DISTANCE {
+                let t = 1.0 - (-delta / TIME_OFFSET_SECONDS).exp();
+                self.x_pos += diff_x * t;
+                window.request_animation_frame();
+            } else {
+                self.x_pos = should_x;
+            }
+        } else {
+            self.x_pos = should_x;
+        }
 
         div()
             .absolute()
-            .left(x)
+            .left(self.x_pos)
             .top(y)
             .w(self.char_size.width)
             .h(self.char_size.height)
