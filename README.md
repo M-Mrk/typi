@@ -59,6 +59,22 @@ in the top left corner if you haven't started typing yet.
 - [x] Save settings
 - [x] Cursor animations
 - [ ] Custom Texts
+- [ ] More usable number inputs (sliders?)
+
+## Notes on usability
+
+Currently the number inputs aren't really intuitive.
+If you focus one it'll highlight the text background
+to indicate that if you type it'll replace with the new input,
+e.g. "12" is shown and highlighted and pressing 5 changes it to "5".
+
+After entering something that highlight goes away and new inputs are appended
+to the back, e.g. "2" and pressing 1 causes it to say "21".
+
+Then when inputed value would go over the max value it
+just clamps to the max value, e.g. "21" and pressing 3, when the max
+is 100 results in it saying "100" and further number inputs don't change anything,
+only backspace works or unfocusing and focusing and typing again.
 
 ## License
 
